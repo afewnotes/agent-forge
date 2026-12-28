@@ -26,3 +26,17 @@
 
 - **Per-Actor & Per-Stage Ledger**: Track `tokens_in`, `tokens_out`, and estimated USD separately for every `(tenant, run_id, stage, actor)` using separate input/output unit pricing.
 - **Triple Stop Condition**: Enforce hard limits on (1) `max_steps`, (2) `max_usd`, and (3) `max_wall_seconds` to neutralize runaway loops (OWASP LLM10: Unbounded Consumption).
+
+---
+
+## Engineering Deep Dive: Reasoning Models (Thinking) vs. Standard Instruction Models
+
+Reasoning models (o3, DeepSeek-R1, Claude Thinking) spend test-time compute on thinking tokens to raise the ceiling on complex planning, math, and debugging, but increase TTFT, wall-clock latency, and output cost by 3–10×.
+
+| Dimension | Reasoning Models (Thinking) | Standard Models (GPT-4o / Sonnet / Flash) |
+|---|---|---|
+| **Strengths** | Multi-constraint planning, math, cross-file debugging, root-cause analysis | Low TTFT, high throughput, predictable formatting & routing |
+| **Risks** | Overthinking on simple prompts wastes thousands of tokens and blows SLAs | Can miss constraints on ambiguous multi-step logic |
+| **Gateway Routing** | Dynamic escalation tier with capped `reasoning_effort` | Default tier for 80%+ routine traffic |
+
+**Strictly avoid reasoning models for**: intent classification, entity extraction, formatting, single-step tool routing, and real-time voice agents (`TTFT < 300ms`).

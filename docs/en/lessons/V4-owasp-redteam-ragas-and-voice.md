@@ -26,3 +26,19 @@ Treat security attacks as automated CI test cases covering:
 | **Context Recall** | Did retrieval capture all ground-truth facts needed? | Missing chunks / poor chunking |
 
 - **Debiasing LLM-as-a-Judge**: Swap A/B candidate order (mitigates **position bias**), penalize unnecessary padding against concise rubrics (mitigates **verbosity bias**), and calibrate judge scores against a human-labeled golden subset before using them as a Canary release gate.
+
+---
+
+## Engineering Deep Dive: Latency Budgeting & `pass@k` vs. `pass^k`
+
+### 1. End-to-End Latency Budgets
+
+- **Real-time Voice Agent (`< 500–800ms` mouth-to-ear)**: `VAD endpointing (150–250ms) + streaming ASR tail (80–120ms) + fast LLM TTFT (150–250ms; never use Thinking models) + streaming TTS first-byte (80–120ms) ≈ 460–740ms`, overlapping phrase-level TTS with LLM decoding.
+- **Multi-step Text Agent**: `Σ(TTFT + out/TPOT + tool_RTT)` — cut via parallel tool calls, Prompt Caching, fast-tier routing, and AG-UI progress streaming.
+
+### 2. Non-Deterministic Evaluation: `pass@k` vs. `pass^k` (τ-bench)
+
+- **`pass@k = 1 - (1 - p)^k`** measures capability ceiling (at least 1 success in k tries) — fits coding agents with automated unit-test verifiers.
+- **`pass^k = p^k`** measures production consistency (all k runs succeed) — required for irreversible support/refund agents.
+
+At `p = 0.8`, `pass@5 = 99.97%` while **`pass^5 = 0.8^5 = 32.8%`**. Production gates must track `pass^k`, pairing low temperature, deterministic workflows for critical transitions, and pre-tool validators to push per-step reliability above 95%.

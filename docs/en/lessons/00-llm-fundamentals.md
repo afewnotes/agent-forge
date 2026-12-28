@@ -53,3 +53,25 @@ flowchart LR
 python3 -m agent_forge --config
 python3 labs/stage01_concepts.py
 ```
+
+---
+
+## Engineering Deep Dive: GPU VRAM Capacity Math & Cross-Provider Circuit Breakers
+
+### 1. Back-of-the-Envelope GPU VRAM & Concurrency Estimation
+
+Serving VRAM equals `model weights + KV Cache + activations/framework overhead (~10–15% headroom)`. Under high concurrency and long contexts, linearly growing KV Cache saturates VRAM long before compute does.
+
+- **Weights**: A 70B model requires ~`140 GB` in FP16 (`~70 GB` in FP8, `~38 GB` in INT4).
+- **Per-request KV Cache**: `2 × layers(L) × KV_heads(H_kv) × head_dim(D) × seq_len × bytes`. For a 70B GQA model (80 layers, 8 KV heads, 128 dim, FP16), each token uses ~`320 KB`, so an 8K sequence needs ~`2.5 GB`.
+- **Single-node concurrency**: On an 8×80GB H100 node (640 GB total), subtracting 140 GB FP16 weights and ~15% overhead leaves ~400 GB for KV Cache → ~`160` peak concurrent 8K requests. Production stacks combine **vLLM PagedAttention**, **FP8 KV Cache**, and **Prefill/Decode (PD) disaggregation** so long prefills do not stall active decodes.
+
+### 2. Three-State Circuit Breakers & Cross-Provider Fallback Chains
+
+Models from the same provider typically share organization rate-limit pools and serving clusters. Downgrading to a smaller model on the same vendor during an outage or 429 spike often fails simultaneously.
+
+| Mechanism | Production Design |
+|---|---|
+| **Three-state Circuit Breaker** | `Closed` → trips `Open` on hard errors (5xx/timeouts) or **gray failures** (schema-error spikes, TTFT surges) → probes with one `Half-Open` request after cooldown |
+| **Cross-provider Fallback Chain** | Span independent failure domains (e.g., OpenAI → Anthropic → Google Gemini) matched to minimum task capability |
+| **Staging Fallback Drills** | Periodically rehearse fallbacks to verify prompt/tool compatibility and alert on elevated fallback activation rates |

@@ -23,3 +23,20 @@ Always climb in order of increasing operational cost:
   1. Capture high-scoring production traces and human-edited HITL approvals (`approve` / `save` diffs).
   2. Filter out PII/secrets via `SecretScanner` and deduplicate near-identical samples.
   3. Train candidate LoRA adapter and evaluate against the frozen **Golden Regression Suite** + A/B canary before promoting.
+
+---
+
+## Engineering Deep Dive: Post-Training Trade-offs (SFT / DPO / PPO / GRPO) & Multi-LoRA
+
+### 1. Post-Training Comparison
+
+| Method | Resident Models | Mechanism | Best Fit | Main Limitation |
+|---|---|---|---|---|
+| **SFT** | 1 (Policy) | Imitate expert trajectories | Cold start: format, style, tool schemas | Memorizes happy paths; brittle on unexpected tool errors |
+| **DPO** | 2 (Policy + Ref) | Offline pairwise preference | Subjective tone & safety refusal without a reward model | Off-policy distribution drift on multi-turn agents |
+| **PPO** | 4 (Policy + Ref + Reward + Critic) | Online RL with critic | General online exploration | Very high VRAM/tuning cost; reward hacking risk |
+| **RLVR / GRPO** | 2 (Policy + Ref) + Verifier | Group-relative rewards across G rollouts (no Critic) | Saves ~25–40% VRAM; teaches real self-correction via unit tests / SQL / sandbox verifiers | Requires an automated, objective verifier |
+
+### 2. Full FT vs. LoRA vs. QLoRA & Multi-LoRA Serving
+
+For a 7B model (BF16 + AdamW): **Full FT** takes ~`16–18 bytes/param` (~112 GB+); **LoRA** (~1% trainable params) drops to ~24–32 GB; **QLoRA** (4-bit NF4 frozen base) fits on a single 24 GB GPU. In multi-tenant SaaS, deploy **vLLM / SGLang Multi-LoRA**—one shared base model dynamically swapping tens-of-MB tenant adapters to avoid catastrophic forgetting and save 10×+ GPU spend.

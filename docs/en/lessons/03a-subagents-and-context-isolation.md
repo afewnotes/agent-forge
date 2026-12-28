@@ -31,3 +31,15 @@ Passing free-form prose between agents causes compounding hallucinations ("telep
 ## When NOT to Split into Subagents
 
 Avoid multi-agent overhead when the task is a single-step lookup, requires tight shared scratchpad state across turns, or when latency budgets cannot absorb multiple sequential LLM handoffs. Run `python3 -m agent_forge --single-vs-multi` to benchmark the exact turn, token, and parallelism trade-off.
+
+---
+
+## Engineering Deep Dive: Multi-Agent Topology Trade-offs
+
+| Topology | Control Flow | Strengths | Common Pitfalls | Best Fit |
+|---|---|---|---|---|
+| **Supervisor** | Central orchestrator plans, delegates, and merges | Centralized audit, budget caps, and global state | Extra orchestration hop per step doubles latency/tokens | Strict compliance and fixed multi-stage approval pipelines |
+| **Swarm / Handoff** | Agents transfer conversation ownership peer-to-peer | Low hop latency, natural conversational handoff | Ping-pong loops without strict termination rules | Support triage (front-desk → billing → tech support) |
+| **Single Agent + Subagents** | Main agent holds global goal; isolated subagents return distilled summaries | Prevents Context Rot without multi-agent coordination drag | Over-compressed summaries may drop edge details | Coding, deep research, and noisy retrieval (2025–2026 default) |
+
+**Rule of thumb**: Only split into multiple agents when you genuinely need isolated context windows, distinct tool permissions, or different model tiers.

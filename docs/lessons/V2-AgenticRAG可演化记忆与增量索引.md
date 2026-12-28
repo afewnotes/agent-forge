@@ -134,3 +134,15 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_protocols_rag -v
 ## 10. 参考与链接引用
 
 - `[R-1]` Mem0 / Zep / Letta (MemGPT) 记忆架构文档与 HF Agentic RAG Unit 3（核心原理已内嵌正文）
+
+---
+
+## 工程深化：Long Context（1M+）vs 传统 RAG vs Agentic RAG 决策边界
+
+百万上下文窗口 + Prompt Caching 改变了知识接入的经济性，但并未消灭检索系统：
+
+| 方案 | 决策阈值与适用条件 | 优势 | 局限 |
+|---|---|---|---|
+| **Long Context + Prompt Cache** | 语料 `< 300K–500K` Token、更新频率低、高频复用（单份尽调合同、固定手册、单个中型代码库） | 零切块丢失、保留全局跨页引用与完整表格，命中 Cache 后输入降价 75–90% | 超大语料成本与 TTFT 不可控、难做细粒度行级 RBAC |
+| **传统混合 RAG** | 百万级动态文档、严格租户/行级 ACL、低延迟刚性 SLA | 成本与延迟恒定、权限过滤精准 | 固定单轮 Top-K 易漏跨文档推理 |
+| **Agentic RAG** | 复杂多跳研究、代码仓探索、需要按需 `grep`/检索/精读与主动拒答 | 召回自纠错、证据链完整 | 多轮步数增加延迟与 Token，需配预算护栏 |

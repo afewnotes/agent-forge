@@ -328,3 +328,15 @@ python3 -m agent_forge --config              # 密钥脱敏显示（与 00 讲�
 ---
 
 > 上一讲：[10 MCP 基础](10-MCP基础.md) ｜ 下一讲：[12 Workflow 五模式与 Agent 判据](12-Workflow五模式与Agent判据.md) ｜ [索引](README.md)
+
+---
+
+## 工程深化：多租户执行边界与 Prefix-Aware 负载均衡
+
+### 1. 执行边界强制授权（不信任 Prompt 约束）
+
+绝不能依赖 System Prompt 叮嘱模型“只能查询当前租户数据”。间接提示注入可诱导模型在语法完全合法的 JSON 工具调用中把 `tenant_id` 篡改为其他租户。企业网关与工具执行层必须直接忽略模型传入的租户字段，统一从**已验签的 JWT / 会话凭证**注入 `tenant_id` 并强制下推至数据库行级过滤。
+
+### 2. Prefix-Aware 推理负载均衡（替代简单轮询）
+
+传统 Round-Robin 轮询会把同一会话或共享长 System Prompt 的请求打散到不同 vLLM / SGLang 副本，导致各节点 KV Cache 命中率归零、重复 Prefill 拖垮集群吞吐。生产网关应采用 **Prefix-Aware 路由（基于系统提示词/会话前缀的一致性哈希 + 副本队列深度背压）**，在保持 KV 局部性（可将 TTFT 降低 40–70%）的同时防止热点节点过载。

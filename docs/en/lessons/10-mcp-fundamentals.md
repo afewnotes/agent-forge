@@ -35,3 +35,15 @@ sequenceDiagram
 
 - **Strict `stdout` Framing**: In `stdio` transport, `stdout` is reserved exclusively for newline-delimited JSON-RPC frames; all server logs must go to `stderr`.
 - **Lazy Multi-Server Management**: `MCPManager` (`agent_forge/mcp/manager.py`) registers multiple servers with `owner_id` isolation, connects on demand per task, and tears down idle subprocesses cleanly to prevent resource leaks.
+
+---
+
+## Engineering Deep Dive: MCP vs. Native Function Calling vs. CLI / Code Execution
+
+Not every tool belongs behind an MCP server:
+
+| Pattern | Core Strength | Main Limitation | Best Fit |
+|---|---|---|---|
+| **MCP** | Cross-host `N+M` discovery and standardized enterprise OAuth/RBAC | Mounting 50+ tools bloats prompts by 15K–30K schema tokens and hurts tool accuracy | Reusable cross-client & enterprise SaaS connectors |
+| **Native Function Calling** | Thinnest protocol and lowest latency | Coupled to a single host app | High-frequency core app-internal tools |
+| **CLI / Code Execution (CodeAct)** | Loops, filtering, and aggregation run inside a sandbox; only a compact summary enters context | Requires sandbox isolation and audit | Large log/table aggregation and multi-step data pipelines |

@@ -21,3 +21,13 @@
 - **Rolling Summaries**: Compress older turns into a structured rolling summary while keeping recent turns verbatim.
 - **Explicit Ownership (`owner_id`)**: User preferences and long-term memories are strictly scoped by `user_id` so one user's private preferences never leak into another user's prompt.
 - **Checkpoint Durability**: Persist workflow state before every external side effect and HITL pause so runs survive process restarts and support deterministic fork/replay (`--timetravel`).
+
+---
+
+## Engineering Deep Dive: Memory Storage Trade-offs
+
+| Storage Tier | Examples | Strengths | Limits | Best Fit |
+|---|---|---|---|---|
+| **File-based** | `MEMORY.md` / `CLAUDE.md` | Zero infra, Git-diffable, directly user-editable | No concurrent write locks or multi-tenant isolation; < tens of KB | Personal & single-repo coding agents |
+| **Relational + Vector** | Postgres + `pgvector` | ACID, row-level tenant RBAC, TTL expiry, SQL+vector filters in one DB | Weaker multi-hop entity traversal | Default choice for multi-tenant enterprise SaaS |
+| **Temporal Knowledge Graph** | Mem0 / Zep / Graphiti | Multi-hop entity relations and time-versioned fact invalidation | Higher extraction cost and ops complexity | Long-horizon CRM / research systems with evolving entity graphs |

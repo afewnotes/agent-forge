@@ -42,8 +42,10 @@ class TestTutorialHTML(unittest.TestCase):
         self.assertEqual(len(cats), len(scenes))
         self.assertEqual(len(cats), len(tips))
 
+        btn_kinds = set(re.findall(r'data-kind="([^"]+)"', html)) - {"all"}
         self.assertEqual(set(cats), btn_cats)
-        self.assertEqual(set(kinds), {"概念", "问题", "场景"})
+        self.assertEqual(set(kinds), {"概念", "问题", "场景", "对比选型", "用量评估"})
+        self.assertEqual(set(kinds), btn_kinds)
         embedded = collect_docs()
         embedded_en = collect_docs_en()
         for lpath in lessons:

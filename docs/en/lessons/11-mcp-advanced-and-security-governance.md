@@ -21,3 +21,15 @@
 ## Defense-in-Depth Rule
 
 Never rely on system prompt wording ("do not leak secrets") as a security boundary. Security boundaries must be enforced deterministically in Python code outside the LLM.
+
+---
+
+## Engineering Deep Dive: Execution-Boundary Auth & Prefix-Aware Routing
+
+### 1. Enforce Authorization at the Execution Boundary
+
+Never rely on System Prompts to isolate tenants. Indirect prompt injection can trick an LLM into emitting a valid JSON tool call with another company's `tenant_id`. The gateway/tool layer must ignore model-supplied tenant fields and inject `tenant_id` directly from a verified JWT into row-level queries.
+
+### 2. Prefix-Aware Load Balancing (Instead of Round-Robin)
+
+Round-robin scatters shared system prompts and sessions across vLLM/SGLang replicas, zeroing KV Cache hit rates. Production gateways use **Prefix-Aware routing** (consistent hashing on prompt/session prefix + queue-depth backpressure) to preserve KV locality—cutting TTFT by 40–70% while preventing hotspot overload.

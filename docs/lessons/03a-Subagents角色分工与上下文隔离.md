@@ -323,3 +323,15 @@ python3 -m agent_forge --json      # 看 trace 中多个 actor 与 plan.layers
 ---
 
 > 上一讲：[02 Skills](02-Skills原理及设计.md) ｜ 下一讲：[03b 任务拆解与 DAG 编排](03b-任务拆解与DAG编排.md) ｜ [索引](README.md)
+
+---
+
+## 工程深化：Multi-Agent 拓扑选型（Supervisor vs Swarm / Handoff vs Subagents）
+
+| 拓扑模式 | 控制与状态流向 | 优势 | 典型陷阱 | 适用场景 |
+|---|---|---|---|---|
+| **Supervisor（中心编排）** | 中心调度器统一拆解、派发与汇总 | 审计、预算熔断与全局状态可控 | 每步多一跳中心路由，延迟与 Token 翻倍 | 强合规、固定多阶段审批流水线 |
+| **Swarm / Handoff（去中心接力）** | Agent 间按角色直接移交会话控制权 | 跳数低、对话自然 | 缺乏全局收敛条件时易出现节点间乒乓互推 | 客服分流（接待 → 账单 → 技术支持） |
+| **单 Agent + Subagents** | 主 Agent 掌握全局，只把高噪声子任务外包给独立上下文子 Agent 并回收摘要 | 防 Context Rot、无多头决策内耗 | 子 Agent 摘要过度压缩可能丢失细节 | 研发 Coding、深度调研与复杂检索（2025–2026 主流） |
+
+**决策原则**：先确认是否真的需要「独立上下文窗口、不同工具权限或不同模型档位」；不要为了架构图美观强行拆分 Multi-Agent。

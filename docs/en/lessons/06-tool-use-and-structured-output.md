@@ -23,3 +23,15 @@ When structured output fails Pydantic/JSON Schema validation:
 1. Extract the exact validation error path and message (e.g., `field 'risk_level' must be one of ['low','medium','high']`).
 2. Feed only the concise validation diff back to the model for repair.
 3. Cap repair attempts at `max_retries = 2`; on exhaustion, fail closed with a typed error rather than passing corrupt data downstream.
+
+---
+
+## Engineering Deep Dive: Constrained Decoding vs. Tool Calling vs. Repair Loop
+
+| Approach | Mechanism | Syntax Compliance | Trade-offs | Best Fit |
+|---|---|---|---|---|
+| **Constrained Decoding (CFG / XGrammar)** | Masks invalid tokens directly at logits sampling | 100% | Rigid field ordering before reasoning can hurt accuracy (put a `reasoning` field first or split thinking from formatting) | Self-hosted vLLM/SGLang needing zero syntax errors or custom regex/CFG |
+| **Native Tool Calling / Structured Outputs** | Provider-managed schema constraints | Very high | Minor cross-vendor protocol differences | Default choice across hosted APIs |
+| **Prompt + Pydantic Repair Loop** | Feeds validation errors back to the model | Bounded by retries | Adds extra round-trip latency/tokens | Enforcing **cross-field business semantics** (sums, DB-dependent enums) |
+
+Separate **syntactic validity** (Constrained Decoding) from **business semantic correctness** (validators + Repair Loop).

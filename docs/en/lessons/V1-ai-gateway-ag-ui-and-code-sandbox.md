@@ -30,3 +30,26 @@ Executing model-generated code requires layered containment (`agent_forge/sandbo
 1. **Static AST Validation**: Reject disallowed imports (`os`, `subprocess`, `socket`, `ctypes`), dunder attribute traversal (`__subclasses__`, `__globals__`), and `eval`/`exec`.
 2. **Process Isolation (`python3 -I`)**: Run in isolated mode (ignores `PYTHONPATH` and user site-packages) inside a temporary directory with strict wall-clock timeouts and stripped environment variables (no API keys).
 3. **Production Escalation**: For untrusted multi-tenant code execution, move to microVMs or gVisor/Firecracker sandboxes (e.g., E2B, Modal).
+
+---
+
+## Engineering Deep Dive: Sandbox Trade-offs & 429 Retry Storm Prevention
+
+### 1. Code Sandbox Comparison
+
+| Sandbox | Kernel Isolation | Cold Start | Python/C-Ext Support | Production Role |
+|---|---|---|---|---|
+| **Firecracker MicroVM (E2B / Modal)** | Dedicated kernel (strong) | ~125ms (snapshot) | Full Linux / pip | Multi-tenant untrusted LLM code baseline |
+| **gVisor / Kata** | Syscall / micro-VM (strong) | ~100–300ms | Broad (I/O overhead) | Kubernetes-native secure isolation |
+| **WASM (WASI)** | Memory sandbox (strong) | < 5ms | Limited NumPy/network | Lightweight plugins & pure compute |
+| **Plain Docker** | Shared host kernel (weak) | ~100ms | Full | Trusted internal scripts only |
+| **`python -I` subprocess** | None | < 20ms | Full | Local dev & teaching demos only |
+
+### 2. Preventing 429 Retry Storms
+
+Stacked retries multiply traffic (`SDK 3× × Orchestrator 3× × Loop 3× = 27×`), rejected 429s can still burn per-minute quotas, and hard spend caps (`enforced_spend_limit_reached`) never succeed on retry.
+
+1. **Single retry owner**: Retry transient errors only in the lowest-level client; disable implicit SDK/loop retries.
+2. **Classify 429s**: Honor `Retry-After` + Full Jitter backoff for transient limits; trip immediately on hard spend caps.
+3. **Pre-send token-bucket admission**: Gate RPM, ITPM, OTPM, and concurrency locally (reconciled against actual `usage`).
+4. **Priority queues**: Isolate interactive chat from background batch jobs.

@@ -26,3 +26,13 @@ flowchart LR
 - **Fingerprint Incremental Sync**: Compute a SHA-256 hash per document/chunk (`vector_sync_service.py`). On sync, upsert only new or modified fingerprints and delete orphaned IDs—cutting embedding cost and sync latency by an order of magnitude.
 - **Conflict Chains**: When a new fact contradicts an existing memory (e.g., a user changes role or a policy rate updates), do not silently overwrite or keep both active; mark the old record `superseded_by = new_id` to preserve audit history while serving only the latest truth.
 - **TTL & Reflexion**: Attach expiration TTLs to transient operational facts and distill recurring failure lessons into durable memory entries.
+
+---
+
+## Engineering Deep Dive: Long Context (1M+) vs. Classic RAG vs. Agentic RAG
+
+| Approach | Decision Boundary | Strengths | Limits |
+|---|---|---|---|
+| **Long Context + Prompt Cache** | Corpus `< 300K–500K` tokens, low update churn, high reuse (contracts, handbooks, single repo) | Zero chunking loss, full tables & cross-references, 75–90% cached input discount | Cost/TTFT blow up at scale; weak row-level RBAC |
+| **Classic Hybrid RAG** | Millions of dynamic docs, strict tenant/row ACLs, tight latency SLAs | Predictable cost & latency, exact ACL filtering | Fixed single-shot Top-K can miss multi-hop synthesis |
+| **Agentic RAG** | Multi-hop research, codebase exploration, abstention on out-of-scope queries | Self-correcting retrieval & strong evidence chains | Extra steps add latency/tokens; requires budget guards |

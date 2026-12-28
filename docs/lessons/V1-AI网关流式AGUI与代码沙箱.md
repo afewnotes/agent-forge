@@ -166,3 +166,27 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_runtime -v
 
 - `[R-1]` AG-UI Protocol Specification (HTTP + SSE): https://docs.ag-ui.com/
 - `[R-2]` OpenAI Structured Outputs & E2B Code Sandbox Concepts: https://platform.openai.com/docs/guides/structured-outputs （核心原理与代码已内嵌正文）
+
+---
+
+## 工程深化：沙箱五方案选型与 429 重试风暴治理
+
+### 1. 代码执行沙箱五方案对比
+
+| 方案 | 内核隔离强度 | 典型冷启动 | Python/C 扩展生态 | 生产定位 |
+|---|---|---|---|---|
+| **Firecracker MicroVM（E2B / Modal）** | 独立内核（强） | ~125ms（快照恢复） | 完整 Linux / pip | 多租户不可信 LLM 代码执行首选基线 |
+| **gVisor / Kata Containers** | 拦截系统调用 / 轻虚机（强） | ~100–300ms | 较完整（I/O 有损耗） | Kubernetes 原生安全隔离场景 |
+| **WASM（WASI）** | 内存沙箱（强） | < 5ms | NumPy/Pandas 与网络受限 | 轻量插件、纯计算/边缘函数 |
+| **普通 Docker** | 共享宿主机内核（弱） | ~100ms | 完整 | 仅限内部可信脚本，严禁裸跑未知 LLM 代码 |
+| **`python -I` 进程隔离** | 无内核隔离 | < 20ms | 完整 | 仅限本地单机教学与开发演示 |
+
+### 2. 429 重试风暴（Retry Storm）与分层重试放大
+
+多层框架各自默认重试会相乘放大（例如 `SDK 3× × 编排层 3× × Agent Loop 3× = 27×`），且部分厂商把 429 拒绝请求仍计入每分钟限额；同时硬配额 429（如 `enforced_spend_limit_reached` 无 `Retry-After` 头）重试多少次都必败。
+
+**企业网关治理四原则**：
+1. **单一重试归属权**：仅底层 Client 执行瞬时重试，关闭 SDK 与上层隐式重试；
+2. **区分可重试与硬配额 429**：严格遵守 `Retry-After` + Full Jitter 指数退避，硬配额直接熔断/切备路；
+3. **发送前 Token 令牌桶准入**：同时约束 RPM / ITPM / OTPM / 并发数，并按响应真实 `usage` 结算修正，把等待留在本地队列；
+4. **前后台优先级队列隔离**：防止夜间批处理任务打满配额饿死在线交互对话。

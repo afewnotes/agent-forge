@@ -32,3 +32,13 @@ python3 -m agent_forge --semantic-cache
 python3 -m agent_forge --auto-compress
 python3 labs/topic_cache_tokens.py
 ```
+
+---
+
+## Engineering Deep Dive: 100K-DAU Token, Cost & Peak TPM Capacity Math
+
+Capacity math must include **multi-turn context accumulation**, **Prompt Cache hit rate**, and **diurnal peak multipliers (3–5×)**:
+
+- **Volume**: `100K DAU × 5 sessions/day × 4 turns = 2M calls/day` → at 4,000 input + 400 output tokens/turn, daily volume is **8B input + 0.8B output tokens**.
+- **Spend**: At 70% Prompt Cache hit rate (0.1–0.25× cached input price), billable input drops to ~3.0–3.8B/day (~$16K–$18K/day on a $2.5/$10 flagship model; routing 80% of traffic to a fast tier cuts cost ~5×).
+- **Peak TPM**: Average QPS ≈ `23.1 RPS` → 4× peak ≈ **93 RPS** → ~**22M input TPM**, exceeding single-key quotas and requiring multi-region quota pooling plus backpressure queues.

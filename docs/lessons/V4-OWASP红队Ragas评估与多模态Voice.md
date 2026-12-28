@@ -137,3 +137,21 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_eval_frameworks -v
 ## 10. 参考与链接引用
 
 - `[R-1]` OWASP Top 10 for Agentic Applications & Ragas / DeepEval / Promptfoo Docs（核心指标与防线已内嵌正文）
+
+---
+
+## 工程深化：端到端延迟预算拆解与 `pass@k` vs `pass^k` 评估
+
+### 1. 端到端延迟预算拆解
+
+- **实时 Voice Agent（目标 `< 500–800ms` 口到耳）**：`VAD 断句（150–250ms）+ 流式 ASR 尾延迟（80–120ms）+ 轻量 LLM TTFT（150–250ms，严禁使用 Thinking 模型）+ 流式 TTS 首包（80–120ms）≈ 460–740ms`。关键优化是句末短语抢先送 TTS 实现边生成边播报。
+- **Multi-step Text Agent**：总耗时 `≈ Σ(TTFT + 输出 Token / TPOT + 工具 RTT)`。优化抓手：独立工具并发执行、最大化 Prompt Cache 命中、常规步骤路由 Fast 模型，并通过 AG-UI 流式推送中间步骤降低用户主观等待感知。
+
+### 2. 非确定性评估：`pass@k` vs `pass^k`（τ-bench）
+
+对存在随机性的多轮 Agent，单次平均成功率会掩盖“偶尔蒙对”与“稳定可用”的鸿沟：
+
+- **`pass@k = 1 - (1 - p)^k`**：衡量**能力上限**（k 次尝试至少成功 1 次），适合有自动化单测兜底、可安全重试的 Coding Agent。
+- **`pass^k = p^k`**：衡量**生产一致性**（连续 k 次全部成功），适合不可逆的客服退款、下单或合规审批。
+
+以单次成功率 `p = 0.8` 为例：`pass@5 = 99.97%`，但 **`pass^5 = 0.8^5 = 32.8%`**（连续服务 5 次全不出错的概率不到 1/3）。生产上线门禁必须跟踪 `pass^k`，并通过低温采样、确定性 Workflow 固化关键状态转移与工具前硬校验将单步可靠性推高至 95%+。

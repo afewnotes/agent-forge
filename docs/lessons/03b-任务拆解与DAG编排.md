@@ -435,3 +435,23 @@ python3 -m agent_forge --dashboard           # 泳道图与 DAG 图数据
 ---
 
 > 上一讲：[03a Subagents](03a-Subagents角色分工与上下文隔离.md) ｜ 下一讲：[04 成本控制](04-成本控制与模型分层.md) ｜ [索引](README.md)
+
+---
+
+## 工程深化：Durable Execution、毒丸事件与死信队列（DLQ）
+
+### 1. 长耗时 Agent 的 Durable Execution（Temporal / Checkpointer）
+
+运行数十分钟的长任务随时可能遭遇进程重启或上游超时。Durable Execution 的核心是将**确定性编排逻辑（Workflow）**与**非确定性外部交互（LLM 调用、写数据库、发消息等 Activity）**严格解耦：
+
+- 每次已完成的 LLM 响应写入持久化事件日志（Event History），重启回放时直接读取历史返回值，绝不重复计费重调模型；
+- 所有外部写操作必须携带基于 `(workflow_id, step_id)` 生成的确定性 `Idempotency-Key`；
+- 跨系统部分写入失败时走 Saga 补偿，并通过 Activity Heartbeat 检测僵尸任务与触发人工接管。
+
+### 2. 异步队列中的毒丸事件（Poison Pill）与死信队列（DLQ）
+
+在异步文档解析或工单多 Agent 队列中，单条格式损坏、引用已删资源或触发确定性 Bug 的“毒丸消息”若无限重试，会占满 Worker 拖垮所有健康任务：
+
+1. **有界 Redrive 策略**：在 SQS / RabbitMQ / Pub/Sub / Service Bus 中区分瞬时网络错与终态 Schema 错，超过重试次数或耗时上限即转入 DLQ；
+2. **保留完整排障现场**：DLQ 消息需保留原始 Payload、`error_reason`、`attempt_count`、`workflow_id`、`handler_version` 与时间戳，方便直接定位失败的工具参数；
+3. **受控幂等重放**：根因修复后执行人工/受控重放，复用稳定 `Idempotency-Key` 并核查状态机，避免先前部分成功的副作用被重复执行，也不允许在主队列与 DLQ 之间自动无限反弹。

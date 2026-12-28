@@ -1625,7 +1625,6 @@ function renderCards(q){
    e.preventDefault(); openMarkdownDoc(a.getAttribute("data-open-md"));
  }));
 }
-renderSide("");renderCards("");
 document.getElementById("lessonSearch").addEventListener("input",e=>renderSide(e.target.value));
 document.getElementById("cardSearch").addEventListener("input",e=>renderCards(e.target.value));
 
@@ -1711,8 +1710,6 @@ function renderBuildSteps(){
    <div><b>${en?"Incremental Modules":"增量模块"}</b>: <code>${b.mods}</code></div>
    <div style="margin-top:4px"><b>${en?"Standalone Lab":"独立演练"}</b>: <code>python3 labs/build_step_by_step.py --step ${b.s}</code></div>`;
 }
-renderBuildSteps();
-renderMs();
 
 /* ---------------- 6 视图可交互图示 ---------------- */
 const VIEWS = {
@@ -1814,7 +1811,6 @@ function drawGraph(){
  }));
  document.getElementById("nodeInfo").innerHTML=`<h3>${viewTitle}</h3><p class="muted">${en?"Select any node to inspect responsibilities, code entry points, and open the mapped lesson in-page.":"点选任意节点查看职责与代码落点，并可在页内阅读讲义。"}</p>`;
 }
-drawGraph();
 document.querySelectorAll("#viewBtns [data-view]").forEach(b=>b.addEventListener("click",()=>{
  document.querySelectorAll("#viewBtns [data-view]").forEach(x=>x.classList.remove("active"));
  b.classList.add("active");curView=b.dataset.view;drawGraph();
@@ -2520,7 +2516,6 @@ document.getElementById("fcQuizBtn").onclick = ()=>{
  if(!pool.length){ alert(curLang==="en" ? "No flashcards match the current filters." : "当前筛选池为空，请放宽过滤条件。"); return; }
  openFlashcardModal(pool, Math.floor(Math.random() * pool.length), false);
 };
-renderFc();
 
 /* ---------------- Bilingual I18N (EN default / ZH toggle) ---------------- */
 const LESSONS_EN = {"00": {"t": "LLM Fundamentals & Dual-Protocol Integration", "tag": "Prep", "d": "Tokens, KV Cache, OpenAI/Anthropic adapters, secret masking"}, "01": {"t": "Agent Concepts & Minimal Closed Loop", "tag": "Core", "d": "Agent definition, 9-element harness, offline minimal loop"}, "02": {"t": "Skills Architecture & Progressive Disclosure", "tag": "Core", "d": "SKILL.md 3-level loading (L1→L2→L3) & audit trail"}, "03a": {"t": "Subagents & Context Isolation", "tag": "Core", "d": "Role scoping, isolated contexts, typed distilled handoffs"}, "03b": {"t": "Task Decomposition & Plan DAG Orchestration", "tag": "Core", "d": "Plan DAG, topological parallelism, replan, Saga rollback"}, "04": {"t": "Cost Control & Model Tiering", "tag": "Core", "d": "Effort routing, per-actor cost ledger, BudgetGuard"}, "05": {"t": "Prompt Evaluation & Regression Gates", "tag": "Core", "d": "SHA-256 checksums, static lint, golden suite, drift gate"}, "06": {"t": "Tool Use (ACI) & Structured Output", "tag": "Core", "d": "JSON Schema, ACI design, risk tiers, bounded output"}, "07": {"t": "Enterprise RAG, Vector Stores & Knowledge Graphs", "tag": "Core", "d": "Qdrant/Chroma, BM25 + vector RRF, GraphRAG"}, "08": {"t": "Hand-Rolled ReAct Agent Loop", "tag": "Core", "d": "ReAct loop, 3 stop conditions, duplicate guard, compact errors"}, "09": {"t": "Memory Systems", "tag": "Core", "d": "Session, checkpoint state, long-term & user personalization"}, "10": {"t": "MCP Fundamentals", "tag": "Core", "d": "Tools/Resources/Prompts primitives, stdio JSON-RPC handshake"}, "11": {"t": "MCP Advanced & Security Governance", "tag": "Core", "d": "OWASP controls, redaction, supply-chain pinning, audit chain"}, "12": {"t": "Five Workflow Patterns & Agent Criteria", "tag": "Core", "d": "Control-flow ownership + live side-by-side comparison"}, "13": {"t": "Context Engineering", "tag": "Core", "d": "Token budgets, trimming, compaction, structured notes, JIT"}, "14": {"t": "Evaluation, Tracing & Observability", "tag": "Core", "d": "Span trees, p95/SLO, dual-track evals, OTLP/Langfuse"}, "15": {"t": "Human-in-the-Loop (HITL)", "tag": "Core", "d": "Two-stage approval gates, cross-process interrupt/resume"}, "16": {"t": "Enterprise Integration", "tag": "Core", "d": "8 domain services, idempotent REST publishing, prod gaps"}, "S1": {"t": "Caching, Token Economics & Compression", "tag": "Topic", "d": "4-tier caching, token accounting, 5-level compression"}, "S2": {"t": "LLM Fine-Tuning & Data Flywheel", "tag": "Topic", "d": "SFT datasets, LoRA VRAM budgeting, A/B canary gates"}, "S3": {"t": "Few-Shot & Chain-of-Thought Reasoning", "tag": "Topic", "d": "5 reasoning strategies, decode cost, prefix-cache synergy"}, "V1": {"t": "AI Gateway, AG-UI Streaming & Code Sandbox", "tag": "Advanced", "d": "Rate limits, quotas, TTFT/TPOT, SSE, AST + python -I sandbox"}, "V2": {"t": "Agentic RAG & Evolving Memory", "tag": "Advanced", "d": "Fingerprint incremental sync, reranking, abstention, conflict chains"}, "V3": {"t": "MCP Streamable HTTP & A2A Protocol", "tag": "Advanced", "d": "Streamable HTTP, OAuth 2.1, Agent Cards, cross-node delegation"}, "V4": {"t": "OWASP Red-Teaming, Ragas & Voice", "tag": "Advanced", "d": "ASI01–10 red-team, Ragas 4 metrics, Judge debiasing, Voice"}, "V5": {"t": "Agent Framework Comparison & Selection", "tag": "Advanced", "d": "LangGraph, OpenAI/Claude SDK, PydanticAI, CrewAI, Dify, Spring AI"}, "V6": {"t": "Enterprise System Design & Interviews", "tag": "Interview", "d": "48 structured flashcards + 4 production whiteboard designs"}};

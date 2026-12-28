@@ -6,10 +6,9 @@ import pathlib
 import re
 import unittest
 
-from scripts.build_tutorial import LESSONS_DIR, collect_docs, verify_tutorial
+from scripts.build_tutorial import HTML_PATH, LESSONS_DIR, collect_docs, verify_tutorial
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-HTML_PATH = LESSONS_DIR / "tutorial.html"
 
 
 class TestTutorialHTML(unittest.TestCase):

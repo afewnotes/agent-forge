@@ -1,4 +1,4 @@
-"""将仓库全部 35 份 Markdown 文档安全内嵌到 docs/lessons/tutorial.html 并做完整性校验。
+"""将仓库全量 Markdown 文档安全内嵌到根目录 tutorial.html 并做完整性校验。
 
 用法：
     python3 scripts/build_tutorial.py           # 构建并同步内嵌文档 + 校验
@@ -18,7 +18,7 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LESSONS_DIR = ROOT / "docs" / "lessons"
-HTML_PATH = LESSONS_DIR / "tutorial.html"
+HTML_PATH = ROOT / "tutorial.html"
 
 START_MARK = "<!-- EMBEDDED_DOCS_START -->"
 END_MARK = "<!-- EMBEDDED_DOCS_END -->"

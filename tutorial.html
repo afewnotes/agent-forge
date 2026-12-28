@@ -396,7 +396,7 @@ footer{border-top:1px solid var(--line-subtle);padding:22px 24px;color:var(--mut
 <header>
   <div class="brand">Agent Forge</div>
   <nav>
-    <a href="#overview">总览</a><a href="#milestones">L1→L5 演进</a><a href="#map">27 讲地图</a>
+    <a href="#overview">总览</a><a href="#milestones">L1→L5 演进</a><a href="#map">章节目录</a>
     <a href="#diagram">6 视图图示</a><a href="#labs">16 互动实验</a><a href="#flashcards">48 面试闪卡</a>
     <a href="#commands">CLI 命令</a>
   </nav>
@@ -415,15 +415,15 @@ footer{border-top:1px solid var(--line-subtle);padding:22px 24px;color:var(--mut
 <div class="wrap">
 <aside>
   <div class="card">
-    <div class="side-title">学习进度（27 份讲义 · 页内阅读）</div>
+    <div class="side-title">阅读进度</div>
     <div class="bar-track" style="height:10px;margin-bottom:6px"><div id="progBar" class="bar-fill g" style="width:0%"></div></div>
     <div id="progText" class="muted" style="margin-bottom:10px">已完成 0 / 27</div>
-    <input id="lessonSearch" placeholder="搜索讲次 / 关键词…">
+    <input id="lessonSearch" placeholder="搜索章节 / 关键词…">
     <div id="sideLinks"></div>
   </div>
   <div class="card">
     <div class="side-title">参考文档</div>
-    <div><a href="docs/lessons/README.md" data-doc="README.md">讲义索引与规范</a></div>
+    <div><a href="docs/lessons/README.md" data-doc="README.md">文档索引与规范</a></div>
     <div><a href="docs/05-实战项目一步步构建指南.md" data-doc="../05-实战项目一步步构建指南.md">实战项目一步步构建指南 (Step 00→11)</a></div>
     <div><a href="docs/04-企业级Agent能力全景.md" data-doc="../04-企业级Agent能力全景.md">10 域 82 项能力全景</a></div>
     <div><a href="docs/03-难度评估与简历映射.md" data-doc="../03-难度评估与简历映射.md">通用学习路径与 25 题自检</a></div>
@@ -455,7 +455,7 @@ footer{border-top:1px solid var(--line-subtle);padding:22px 24px;color:var(--mut
 </section>
 
 <section id="map" class="card">
-  <h2>课程目录（27 讲）</h2>
+  <h2>章节目录（27 篇）</h2>
   <p class="muted">蓝色 = 核心主线（00–16）；紫色 = 工程专题（S1–S3）；青绿 = 企业级进阶、主流框架与面试实战（V1–V6）。</p>
   <div class="btn-row"><input id="cardSearch" placeholder="过滤：如 网关 / 沙箱 / MCP / A2A / LangGraph / Dify / 面试" style="flex:1;min-width:220px;padding:7px 10px;border:1px solid var(--line);border-radius:8px"></div>
   <div id="lessonCards" class="grid g3"></div>
@@ -682,8 +682,8 @@ footer{border-top:1px solid var(--line-subtle);padding:22px 24px;color:var(--mut
 </section>
 
 <section id="flashcards" class="card">
-  <h2>全课程结构化面试闪卡（48 张 · 点击卡片弹出学习弹框）</h2>
-  <p class="muted">每张闪卡均包含<b>核心概念定义 + 高频面试问题 + 真实实战/故障场景 + 易错点与核心区分</b>。点击任意卡片或在随机抽题中以弹框形式专注自测，支持键盘 <code>←</code>/<code>→</code> 切题、<code>Space</code> 翻面、并直接叠层打开讲义正文。</p>
+  <h2>面试闪卡（48）</h2>
+  <p class="muted">涵盖概念、追问、场景与要点。支持 <code>←</code>/<code>→</code> 切题、<code>Space</code> 翻面。</p>
   <div class="btn-row">
     <input id="fcSearch" placeholder="搜索闪卡：如 KV Cache / Rerank / 沙箱 / 竞态 / OAuth / LangGraph…" style="flex:1;min-width:220px">
     <button class="btn primary" id="fcQuizBtn">🎲 随机抽题自测（弹框）</button>
@@ -776,7 +776,7 @@ python3 -W error::ResourceWarning -m unittest discover -s tests -v</pre>
       <button type="button" class="btn sm" id="fcModalRandBtn">🎲 随机下一题</button>
       <span style="flex:1"></span>
       <button type="button" class="btn sm" id="fcModalMasterBtn"></button>
-      <button type="button" class="btn sm primary" id="fcModalDocBtn">📖 页内阅读对应讲义</button>
+      <button type="button" class="btn sm primary" id="fcModalDocBtn">查看文档</button>
     </div>
   </div>
 </div>
@@ -785,11 +785,11 @@ python3 -W error::ResourceWarning -m unittest discover -s tests -v</pre>
 <div class="md-modal" id="mdReaderModal" role="dialog" aria-modal="true">
   <div class="md-shell">
     <div class="md-head">
-      <div class="title" id="mdTitle">讲义阅读器</div>
+      <div class="title" id="mdTitle">文档阅读器</div>
       <span class="tag" id="mdAbbrTag" title="带虚线下划线的缩写支持悬停/聚焦查看全称与解释">💡 悬停缩写看释义</span>
-      <button type="button" class="btn sm" id="mdPrevBtn">← 上一讲</button>
-      <button type="button" class="btn sm" id="mdNextBtn">下一讲 →</button>
-      <button type="button" class="btn sm" id="mdMarkDoneBtn">标记已学完 ✓</button>
+      <button type="button" class="btn sm" id="mdPrevBtn">← 上一篇</button>
+      <button type="button" class="btn sm" id="mdNextBtn">下一篇 →</button>
+      <button type="button" class="btn sm" id="mdMarkDoneBtn">标记已读 ✓</button>
       <button type="button" class="btn sm" id="mdCopyRawBtn">复制原文</button>
       <button type="button" class="btn sm primary" id="mdCloseBtn">关闭 (Esc)</button>
     </div>
@@ -806,12 +806,12 @@ python3 -W error::ResourceWarning -m unittest discover -s tests -v</pre>
   <div class="gs-shell">
     <div class="gs-head">
       <span>🔍</span>
-      <input id="globalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索 27 讲义、8 配套文档、48 闪卡与正文内容…">
+      <input id="globalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索章节、文档与闪卡…">
       <button type="button" class="btn sm" id="globalSearchCloseBtn">Esc</button>
     </div>
     <div class="gs-filters" id="globalSearchTabs">
       <button type="button" class="gs-tab active" data-scope="all">全部</button>
-      <button type="button" class="gs-tab" data-scope="lesson">讲义</button>
+      <button type="button" class="gs-tab" data-scope="lesson">章节</button>
       <button type="button" class="gs-tab" data-scope="doc">配套文档</button>
       <button type="button" class="gs-tab" data-scope="flashcard">闪卡</button>
       <span class="gs-count" id="globalSearchCount"></span>
@@ -1477,7 +1477,7 @@ function openMarkdownDoc(key){
  nextBtn.onclick = ()=>{ if(lIdx >= 0 && lIdx < LESSONS.length-1) openMarkdownDoc(LESSONS[lIdx+1].f); };
  if(lessonMeta){
    markBtn.style.display = "inline-block";
-   const refreshMark = ()=>{ markBtn.textContent = doneSet.has(lessonMeta.id) ? (curLang==="en" ? "Completed ✓ (Undo)" : "已完成本讲 ✓ (点击取消)") : (curLang==="en" ? "Mark Completed ✓" : "标记已学完 ✓"); };
+   const refreshMark = ()=>{ markBtn.textContent = doneSet.has(lessonMeta.id) ? (curLang==="en" ? "Read ✓ (Undo)" : "已读 ✓ (点击取消)") : (curLang==="en" ? "Mark as Read ✓" : "标记已读 ✓"); };
    refreshMark();
    markBtn.onclick = ()=>{
      if(doneSet.has(lessonMeta.id)) doneSet.delete(lessonMeta.id); else doneSet.add(lessonMeta.id);
@@ -1642,7 +1642,7 @@ function renderMs(){
  const m = MILESTONES[msIdx];
  const me = en && MILESTONES_EN[msIdx] ? MILESTONES_EN[msIdx] : m;
  document.getElementById("msDetail").innerHTML =
-  `<b>${me.name}</b> <span class="tag t">${en?"Mapped Lessons":"对应讲义"}: ${m.lessons}</span><br><p>${me.desc}</p>
+  `<b>${me.name}</b> <span class="tag t">${en?"Mapped Chapters":"对应章节"}: ${m.lessons}</span><br><p>${me.desc}</p>
    <div><b>${en?"Core Modules":"核心代码模块"}</b>: <code>${m.mods}</code></div>
    <div style="margin-top:4px"><b>${en?"Runnable Lab":"可运行实验"}</b>: <code>${m.cli}</code></div>`;
 }
@@ -1694,7 +1694,7 @@ function renderBuildSteps(){
 /* ---------------- 6 视图可交互图示 ---------------- */
 const VIEWS = {
  domains:{title:"10 域能力全景（L1→L5）",nodes:[
-  {x:285,y:16,w:155,h:44,t:"Agent Forge 底座",c:"blue",info:"L1→L5 架构 27 讲，单/多 Agent 演进与 REST 多渠道分发。",code:"labs/build_step_by_step.py",lesson:"16-企业级整合.md"},
+  {x:285,y:16,w:155,h:44,t:"Agent Forge 底座",c:"blue",info:"L1→L5 架构 27 篇指南，单/多 Agent 演进与 REST 多渠道分发。",code:"labs/build_step_by_step.py",lesson:"16-企业级整合.md"},
   {x:20,y:90,w:155,h:48,t:"A 认知与决策 (6)",c:"blue",info:"Workflow/Agent 判据、ReAct、Few-shot/CoT、输出契约。",code:"loop.py / workflows.py",lesson:"12-Workflow五模式与Agent判据.md"},
   {x:195,y:90,w:155,h:48,t:"B 拆解与多Agent (16)",c:"blue",info:"Plan DAG、Orchestrator、AgentPacket 数据流、熔断与 Saga 补偿。",code:"agents.py / orchestrator.py",lesson:"03b-任务拆解与DAG编排.md"},
   {x:370,y:90,w:155,h:48,t:"C 知识与上下文 (13)",c:"teal",info:"Qdrant/Chroma、增量索引、Agentic RAG、GraphRAG、五级压缩。",code:"rag.py / compress.py",lesson:"V2-AgenticRAG可演化记忆与增量索引.md"},
@@ -1759,7 +1759,7 @@ const VIEWS = {
 };
 const VIEWS_EN = {
  domains:{title:"10-Domain Capability Map (L1→L5)",nodes:[
-  {t:"Agent Forge Core",info:"27 L1→L5 architecture lessons covering single/multi-agent evolution and REST multi-channel publishing."},
+  {t:"Agent Forge Core",info:"27 L1→L5 architecture chapters covering single/multi-agent evolution and REST multi-channel publishing."},
   {t:"A Cognition (6)",info:"Workflow vs Agent criteria, ReAct loop, Few-shot/CoT, and structured output contracts."},
   {t:"B Plan & Multi-Agent (16)",info:"Plan DAG, Orchestrator, typed AgentPacket handoffs, circuit breakers, and Saga rollback."},
   {t:"C Knowledge & Ctx (13)",info:"Qdrant/Chroma, incremental indexing, Agentic RAG, GraphRAG, and 5-level compression."},
@@ -1856,7 +1856,7 @@ function drawGraph(){
    document.getElementById("nodeInfo").innerHTML=
     `<h3 style="color:${COLORS[n.c]}">${lbl}</h3><p>${info}</p>
      <p><b>${en?"Code / Lab Entry":"代码落点"}</b><br><code>${n.code}</code></p>
-     <p><button type="button" class="btn sm primary" onclick="openMarkdownDoc('${n.lesson}')">${en?"Open Mapped Lesson →":"页内阅读对应讲义 →"}</button></p>`;
+     <p><button type="button" class="btn sm primary" onclick="openMarkdownDoc('${n.lesson}')">${en?"Open Doc →":"查看对应文档 →"}</button></p>`;
    if(typeof annotateAbbreviations === "function") annotateAbbreviations(document.getElementById("nodeInfo"));
  }));
  document.getElementById("nodeInfo").innerHTML=`<h3>${viewTitle}</h3><p class="muted">${en?"Select a node to view details and code entry points.":"选择节点查看职责与代码落点。"}</p>`;
@@ -2726,23 +2726,23 @@ const UI_TEXT = {
   en: {
     title: "Agent Forge — Interactive AI Agent Engineering Workbench",
     brand: "Agent Forge",
-    nav: ["Overview", "L1→L5 Path", "27 Lessons", "6 Diagrams", "16 Labs", "48 Flashcards", "CLI"],
+    nav: ["Overview", "L1→L5 Path", "Chapters", "6 Diagrams", "16 Labs", "48 Flashcards", "CLI"],
     sideProgTitle: "Progress",
-    lessonSearchPh: "Search lessons or keywords…",
+    lessonSearchPh: "Search chapters or keywords…",
     sideDocsTitle: "Reference Docs",
     sideDocs: [
-      "Lesson Index & Conventions",
+      "Doc Index & Conventions",
       "Step-by-Step Build Guide (Step 00→11)",
       "10-Domain Enterprise Capability Landscape",
       "Learning Paths & 25-Question Self-Check",
-      "Curriculum Syllabus (L1→L5)",
+      "Architecture Overview (L1→L5)",
       "Primary References & Sources",
       "Capability Matrix & Verification",
       "Repository README"
     ],
     heroH1: "L1→L5 Enterprise AI Agent Engineering Workbench",
     kpis: [
-      ["27 + 8", "Lessons & Reference Docs"],
+      ["27 + 8", "Chapters & Reference Docs"],
       ["L1 → L5", "5-Layer Path & 10 Domains"],
       ["48 Cards", "Structured Interview Flashcards"],
       ["16 Labs", "Interactive Engineering Demos"]
@@ -2756,7 +2756,7 @@ const UI_TEXT = {
     msDesc: "Select a milestone to inspect its modules and runnable labs.",
     stepSubTitle: "Step-by-Step Build (00 → 11)",
     stepGuideBtn: "Build Guide →",
-    mapH2: "Curriculum (27 Lessons)",
+    mapH2: "Chapters (27)",
     mapDesc: "Core (00–16) · Topics (S1–S3) · Advanced &amp; Interviews (V1–V6)",
     cardSearchPh: "Filter: e.g. gateway / sandbox / MCP / A2A / LangGraph / RAG / interview",
     diagH2: "Architecture Diagrams",
@@ -2844,11 +2844,11 @@ const UI_TEXT = {
     fcModalPrev: "← Prev",
     fcModalNext: "Next →",
     fcModalRand: "🎲 Random",
-    fcModalDoc: "Open Lesson",
+    fcModalDoc: "Open Doc",
     fcSecLabels: ["📘 Core Concept", "❓ Common Follow-Up", "🛠️ Production / Failure Scenario", "⚡ Staff-Level Differentiator"],
-    mdPrev: "← Prev Lesson",
-    mdNext: "Next Lesson →",
-    mdMarkDone: "Mark Completed ✓",
+    mdPrev: "← Prev",
+    mdNext: "Next →",
+    mdMarkDone: "Mark as Read ✓",
     mdCopyRaw: "Copy Markdown",
     mdClose: "Close (Esc)",
     mdAbbrTag: "💡 Hover acronyms for definitions",
@@ -2856,10 +2856,10 @@ const UI_TEXT = {
     themeToDark: "Switch to Dark Mode",
     themeToLight: "Switch to Light Mode",
     gsBtn: "Search",
-    gsPh: "Search lessons, docs & flashcards…",
-    gsTabs: {all: "All", lesson: "Lessons", doc: "Docs", flashcard: "Flashcards"},
-    gsBadge: {lesson: "Lesson", doc: "Doc", flashcard: "Flashcard"},
-    gsEmpty: "No matching lessons, docs, or flashcards.",
+    gsPh: "Search chapters, docs & flashcards…",
+    gsTabs: {all: "All", lesson: "Chapters", doc: "Docs", flashcard: "Flashcards"},
+    gsBadge: {lesson: "Chapter", doc: "Doc", flashcard: "Flashcard"},
+    gsEmpty: "No matching chapters, docs, or flashcards.",
     gsHint: "Type a keyword (e.g. MCP, RAG, KV Cache, HITL, LangGraph) or pick a quick entry:",
     gsFoot: ["Select", "Open", "Close"],
     gsCount: n => `${n} results`
@@ -2867,12 +2867,12 @@ const UI_TEXT = {
   zh: {
     title: "Agent Forge — L1→L5 AI Agent 工程实战互动工作台",
     brand: "Agent Forge",
-    nav: ["总览", "L1→L5 演进", "27 讲地图", "6 视图图示", "16 互动实验", "48 面试闪卡", "CLI 命令"],
-    sideProgTitle: "学习进度",
-    lessonSearchPh: "搜索讲次 / 关键词…",
+    nav: ["总览", "L1→L5 演进", "章节目录", "6 视图图示", "16 互动实验", "48 面试闪卡", "CLI 命令"],
+    sideProgTitle: "阅读进度",
+    lessonSearchPh: "搜索章节 / 关键词…",
     sideDocsTitle: "参考文档",
     sideDocs: [
-      "讲义索引与规范",
+      "文档索引与规范",
       "实战项目一步步构建指南 (Step 00→11)",
       "10 域 82 项能力全景",
       "通用学习路径与 25 题自检",
@@ -2883,7 +2883,7 @@ const UI_TEXT = {
     ],
     heroH1: "L1→L5 企业级 AI Agent 工程实战互动工作台",
     kpis: [
-      ["27 + 8", "讲义与参考文档"],
+      ["27 + 8", "核心章节与参考文档"],
       ["L1 → L5", "五阶学习路径与 10 域能力"],
       ["48 张", "概念/问题/场景结构化闪卡"],
       ["16 个", "互动实验室 &amp; 机制演练"]
@@ -2897,7 +2897,7 @@ const UI_TEXT = {
     msDesc: "点击里程碑查看模块与对应实验。",
     stepSubTitle: "从 0 到 1 构建（Step 00 → 11）",
     stepGuideBtn: "构建指南 →",
-    mapH2: "课程目录（27 讲）",
+    mapH2: "章节目录（27 篇）",
     mapDesc: "核心（00–16）· 专题（S1–S3）· 进阶与面试（V1–V6）",
     cardSearchPh: "过滤：如 网关 / 沙箱 / MCP / A2A / LangGraph / Dify / 面试",
     diagH2: "架构图示",
@@ -2985,11 +2985,11 @@ const UI_TEXT = {
     fcModalPrev: "← 上一张",
     fcModalNext: "下一张 →",
     fcModalRand: "🎲 随机下一题",
-    fcModalDoc: "查看讲义",
+    fcModalDoc: "查看文档",
     fcSecLabels: ["📘 核心概念", "❓ 高频追问", "🛠️ 实战 / 故障场景", "⚡ 易错点与核心区分"],
-    mdPrev: "← 上一讲",
-    mdNext: "下一讲 →",
-    mdMarkDone: "标记已学完 ✓",
+    mdPrev: "← 上一篇",
+    mdNext: "下一篇 →",
+    mdMarkDone: "标记已读 ✓",
     mdCopyRaw: "复制原文",
     mdClose: "关闭 (Esc)",
     mdAbbrTag: "💡 悬停缩写看释义",
@@ -2997,10 +2997,10 @@ const UI_TEXT = {
     themeToDark: "切换深色主题",
     themeToLight: "切换浅色主题",
     gsBtn: "全局搜索",
-    gsPh: "搜索讲义、文档与闪卡…",
-    gsTabs: {all: "全部", lesson: "讲义", doc: "配套文档", flashcard: "闪卡"},
-    gsBadge: {lesson: "讲义", doc: "文档", flashcard: "闪卡"},
-    gsEmpty: "未找到匹配的讲义、文档或闪卡。",
+    gsPh: "搜索章节、文档与闪卡…",
+    gsTabs: {all: "全部", lesson: "章节", doc: "参考文档", flashcard: "闪卡"},
+    gsBadge: {lesson: "章节", doc: "文档", flashcard: "闪卡"},
+    gsEmpty: "未找到匹配的章节、文档或闪卡。",
     gsHint: "输入关键词（如 MCP / RAG / KV Cache / HITL / LangGraph），或直接选择下方快捷入口：",
     gsFoot: ["选择", "打开", "关闭"],
     gsCount: n => `共 ${n} 条结果`

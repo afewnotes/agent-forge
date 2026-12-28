@@ -61,7 +61,7 @@
 | **V3** | [MCP Streamable HTTP 与 A2A 协议](V3-MCP流式HTTP与A2A跨节点协议.md) | `POST/GET/DELETE /mcp` + Session + OAuth 2.1、A2A Agent Card 与跨节点委派 | `labs/v3_03_mcp_http_a2a.py` | `mcp/http_server.py`, `a2a.py`, `AGENTS.md` | `--mcp-http` / `--a2a` |
 | **V4** | [OWASP 红队、Ragas 评估与多模态 Voice](V4-OWASP红队Ragas评估与多模态Voice.md) | OWASP Agentic ASI01–10 红队、Ragas 四维、Judge 偏置校准、Canary 灰度、多模态/Voice | `labs/v3_04_redteam_eval_frameworks.py` | `redteam.py`, `evals.py`, `multimodal.py` | `--redteam` / `--eval-v3` / `--multimodal` |
 | **V5** | [国内外主流 Agent 框架实战对照与选型](V5-国内外主流Agent框架实战对照与选型.md) | LangGraph / OpenAI SDK / Claude SDK / PydanticAI / CrewAI / Dify / Coze / Spring AI Alibaba / Qwen-Agent | `labs/v3_04_redteam_eval_frameworks.py` | `frameworks/compare.py` | `--frameworks` |
-| **V6** | [企业级系统设计与 AI Agent 面试实战手册](V6-企业级系统设计与AI-Agent面试实战手册.md) | 30+ 高频真题（含追问反杀）+ 4 套大厂白板系统设计（客服/Agent Forge/Coding/Text-to-SQL） | — | 全仓综合 + 网页面试闪卡 | — |
+| **V6** | [企业级系统设计与 AI Agent 面试实战手册](V6-企业级系统设计与AI-Agent面试实战手册.md) | 30+ 高频真题（含追问要点）+ 4 套大厂白板系统设计（客服/Agent Forge/Coding/Text-to-SQL） | — | 全仓综合 + 网页面试闪卡 | — |
 
 ### 2.3 配套互动网页工作台 `tutorial.html` (v3.0)
 

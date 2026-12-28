@@ -120,7 +120,7 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_protocols_rag -v
 
 ---
 
-## 9. 面试高频考点与追问反杀
+## 9. 面试高频考点
 
 1. **Q：语料每小时甚至每分钟都在更新，向量检索怎么做到低延迟生效？**
    - **答题要点**：Flink-CDC 捕获变更 → 小批量流式写入 Delta 热层（内存/小分片 HNSW）+ 逻辑删除走 Tombstone 过滤 → 检索双路 Merge → 低峰期后台 Compact；不触碰全量重建。

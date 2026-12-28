@@ -93,7 +93,7 @@ python3 labs/v3_04_redteam_eval_frameworks.py
 
 ---
 
-## 7. 面试高频考点与追问反杀
+## 7. 面试高频考点
 
 1. **Q：为什么选 LangGraph 而不是传统 LangChain Chain，或者为什么用 Dify 而不全手写？**
    - **答题要点**：

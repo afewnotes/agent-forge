@@ -1,4 +1,4 @@
-# Stage 08 · 手写 Agent Loop（课程分水岭）
+# Stage 08 · 手写 Agent Loop
 
 > **实验**：`labs/stage08_agent_loop.py` ｜ **代码**：`agent_forge/loop.py`、`types.py`、`context.py`、`tracing.py`
 > **难度**：★★☆☆☆（概念简单，但**最需精读**）｜ **前置**：`07` ｜ **后续**：`09`

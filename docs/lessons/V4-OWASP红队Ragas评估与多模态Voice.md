@@ -125,7 +125,7 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_eval_frameworks -v
 
 ---
 
-## 9. 面试高频考点与追问反杀
+## 9. 面试高频考点
 
 1. **Q：非确定性 Agent 系统怎么搭自动化评估与 CI 门禁？**
    - **答题要点**：三层金字塔——① 确定性单测（Schema/护栏/工具路由/沙箱拦截）；② **Trajectory + Outcome + Ragas** 离线 Golden 数据集回归；③ **LLM-as-Judge（分维度打分 + 正反互换消除位置偏置 + 人工抽检一致率校准）** + 线上 **Canary 灰度**。

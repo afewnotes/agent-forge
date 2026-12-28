@@ -118,7 +118,7 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_protocols_rag -v
 
 ---
 
-## 9. 面试高频考点与追问反杀
+## 9. 面试高频考点
 
 1. **Q：MCP、A2A、AG-UI 三者是什么关系？面试让你设计跨团队多智能体平台怎么用？**
    - **答题要点**：**AG-UI 管“人对主 Agent”**（前后端流式交互与状态增量），**A2A 管“Agent 对 Agent”**（跨部门/跨框架黑盒能力发现与任务生命周期），**MCP 管“Agent 对工具与数据”**（统一挂接数据库/内部 API）。三者正交互补，不互相替代。

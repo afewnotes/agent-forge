@@ -2,52 +2,49 @@
 
 English | [简体中文](README_CN.md)
 
-Agent Forge is a standalone, hands-on AI Agent engineering curriculum organized across five progressive layers: **L1 LLM Fundamentals → L2 AI Application Development → L3 Agent Engineering → L4 Production Engineering → L5 System Design & Interviews**.
+Hands-on AI Agent engineering curriculum spanning L1 LLM fundamentals to L5 system design, backed by runnable Python 3.11+ standard-library labs and a bilingual interactive reader (`tutorial.html`).
 
-It includes 27 technical lessons (available in both **English** under `docs/en/` and **Chinese** under `docs/`), 24 self-contained Python 3.11+ standard-library verification labs (covering ReAct, Skills, Plan DAG, Agentic RAG, MCP/A2A, HITL, cost guardrails, OWASP red-teaming, and Ragas evaluation), and a single-file offline bilingual interactive workbench (`tutorial.html`, auto-detecting browser language with an instant `EN / 中文` toggle).
+## Structure
 
+| Path | Description |
+| --- | --- |
+| `tutorial.html` | Offline bilingual reader (27 lessons, 6 guides, 16 labs, 48 flashcards) |
+| `docs/en/` | English guides and lessons |
+| `docs/` | Chinese guides and lessons |
+| `labs/` | 24 standalone stdlib-only Python scripts |
+| `scripts/build_tutorial.py` | Embeds `docs/` and `docs/en/` into `tutorial.html` |
+| `tests/` | Sync, syntax, and flashcard integrity tests |
 
-`Python 3.11+` · `Zero External Dependencies` · `MIT License` · `Bilingual Offline Workbench (EN / 中文)`
+## Curriculum
 
-## Project Layout
+| Layer | Topics | Labs |
+| --- | --- | --- |
+| L1 | LLM protocols, context budgets, caching, compression | `stage01`, `stage13`, `topic_cache_tokens` |
+| L2 | Tool schemas, structured output, RAG, evolving memory | `stage06`, `stage07`, `v3_02` |
+| L3 | ReAct loop, Skills, Plan DAG, MCP, A2A, HITL | `stage02`–`03b`, `stage08`–`12`, `stage15`, `v3_03` |
+| L4 | AI gateway, SSE, sandbox, evals, OTel, red-teaming | `stage04`–`05`, `stage14`, `v3_01`, `v3_04` |
+| L5 | Publishing integration, framework selection, interviews | `stage16`, `build_step_by_step.py` |
 
-- `tutorial.html` — Single-file, zero-dependency offline bilingual workbench (auto-detects browser language, embeds all 35 EN + 35 ZH Markdown docs and 48 bilingual interview flashcards)
-- `docs/en/` — English engineering editions of the 6 architecture guides (`00-syllabus.md` – `05-step-by-step-build-guide.md`) and 27 lessons (`docs/en/lessons/`)
-- `docs/` — Chinese editions of the 6 architecture guides (`00-教程总纲.md` – `05-实战项目一步步构建指南.md`) and 27 lessons (`docs/lessons/`)
-- `labs/` — 24 self-contained Python 3.11+ stdlib verification labs (zero external packages or external repos required)
-- `scripts/build_tutorial.py` — Embeds both English and Chinese Markdown docs into `tutorial.html` and validates integrity
-- `tests/test_tutorial_html.py` — Verifies bilingual embedded doc sync, JS syntax, and all 48 bilingual flashcards
+## Usage
 
-## Quick Start
-
-### 1. Open the Interactive Workbench (Zero Dependencies)
-
-Open `tutorial.html` directly in a browser (works offline without running a server; automatically uses Chinese for Chinese browsers and English for all other locales, with a manual **EN / 中文** toggle in the top bar).
-
-### 2. Run Verification Labs (Python 3.11+ Stdlib Only)
-
-Every lab in `labs/` runs directly with no `pip install`, no API keys, and no external repositories:
+Open `tutorial.html` in a browser, or run labs directly with Python 3.11+ (no packages or API keys required):
 
 ```bash
-# Run any stage, topic, or v3 lab directly
-python3 labs/stage04_cost_control.py
-python3 labs/v3_03_mcp_http_a2a.py
-
-# Or run the 12-step L1–L5 incremental build lab end-to-end
 python3 labs/build_step_by_step.py --list
 python3 labs/build_step_by_step.py --all
+python3 labs/stage04_cost_control.py
 ```
 
-### 3. Rebuild and Verify `tutorial.html`
+## Development
 
-After editing any English or Chinese Markdown document:
+Rebuild and validate after editing docs:
 
 ```bash
 python3 scripts/build_tutorial.py
 python3 scripts/build_tutorial.py --check
-python3 -W error::ResourceWarning -m unittest tests/test_tutorial_html.py -v
+python3 -W error::ResourceWarning -m unittest discover -s tests -v
 ```
 
 ## License
 
-MIT License
+MIT

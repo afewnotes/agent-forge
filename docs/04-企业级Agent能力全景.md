@@ -47,7 +47,7 @@
 | A5 | 不确定性 / 置信度与「何时交给人」 | OpenAI 风险分级 + failure threshold | `guardrails.py` HIGH/MEDIUM/LOW、`hitl.py` | 🟡 | 用规则等级代替模型置信度；无校准过的概率输出 |
 | A6 | 结构化输出与输出契约校验 | OpenAI Agents SDK / Anthropic ACI | `planner.StepSpec.acceptance`、`prompting.py` | ✅ | 计划节点与提示词模板都有机器可判契约 |
 
-## B. 任务拆解与编排（本轮补齐的重点）
+## B. 任务拆解与编排
 
 | # | 能力 | 依据 | 落点 | 状态 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -70,7 +70,7 @@
 
 **多 Agent 拓扑补充**：orchestrator-workers（✅）、agents-as-tools / 管理者模式（🟡，子 Agent 由编排层调用）、handoff 去中心化（📖，只做概念与选型对照）、swarm / 黑板（📖）、「何时不该拆」（✅，Stage 03a 明确列出三条社区共识）。
 
-## C. 上下文与知识（本轮补齐）
+## C. 上下文与知识
 
 | # | 能力 | 依据 | 落点 | 状态 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -137,7 +137,7 @@
 | G5 | **供应链完整性**（Skill / MCP Server 文件 hash 清单） | OWASP LLM03；MCP 安全默认值 | `SupplyChainGuard` | ✅ | 变更即拒绝加载并留档 |
 | G6 | **防篡改审计链**（hash-chain） | 合规审计 | `AuditChain` | 🟡 | 本地文件级完整性；生产需 WORM / 外部签名 |
 | G7 | **提示词质量治理**（版本/lint/golden/漂移/A-B/发布门禁） | Anthropic Building evaluations；12-Factor #2 | `prompting.py` | ✅ | lint 无 error + 回归 1.0 才放行 |
-| G8 | 合规红线与业务边界（不做投资建议/不接真实行情） | 金融合规业务约束 | 全局护栏 + 文档 | ✅ | 所有演示数据虚构、归档只写本地 |
+| G8 | 合规红线与业务边界 | 通用安全与内容合规约束 | 全局护栏 + 文档 | ✅ | 演示数据本地合成、归档只写本地 |
 
 **OWASP LLM 2025 映射**：LLM01 注入 🟡 / LLM02 敏感信息 ✅ / LLM03 供应链 ✅ / LLM04 数据投毒 📖（ACL + 来源元数据，无投毒检测）/ LLM05 输出处理 ✅ / LLM06 过度代理 ✅ / LLM07 系统提示泄露 🟡 / LLM08 向量与嵌入弱点 🟡（payload ACL，无加密/隔离多租户）/ LLM09 错误信息 ✅（引用 + 接地 + 图谱冲突）/ LLM10 无界消耗 ✅（五重预算）。
 
@@ -218,27 +218,3 @@
 > 其它官方课程只做**并排对照表**，不再决定顺序：HF Agents Course（Unit0–4 + Bonus2）、
 > OpenAI《A practical guide to building agents》章节序、Google ADK / Kaggle 5-Day、
 > Microsoft AI Agents for Beginners。详见 `00-教程总纲.md` §3.3。
-
----
-
-## 10. 从雏形到生产：明确没做的 3 类 + 路线
-
-| 类别 | 生产方案 | 为什么本教程不做 |
-|---|---|---|
-| ⛔ 状态与执行 | Postgres checkpointer + Store、Redis、Temporal / 持久化工作流、分布式队列、K8s HPA | 需要真实基础设施与多进程一致性，超出「单命令可跑」边界 |
-| ⛔ 协议与身份 | MCP Streamable HTTP + OAuth 2.1、MCP Registry、A2A、多租户鉴权与配额、SSO | 需要真实服务端与证书体系 |
-| ⛔ 治理与运营 | WORM 审计、Policy-as-Code（OPA）、输入输出分类器、DLP、灰度/canary、SLA 告警联动、Agentic RL | 属于平台工程与安全合规建设，不是教程雏形 |
-| 🟡 精度升级 | 真实 embedding（bge-m3 / text-embedding）、混合检索 + rerank 模型、LLM-as-judge 定期人工校准、向量库多租户隔离 | 已留接口与降级标注，接上即可替换 |
-| 🟡 记忆升级 | Memory Bank / 向量库 TTL、冲突合并、Reflexion 经验库、遗忘策略 | 已有分层与留痕，缺策略层 |
-
-**迁移顺序建议**：① 开 Qdrant + 真实 embedding → ② 把 SQLite checkpointer 换 Postgres → ③ 接 OTel Collector / Langfuse v3 观测栈 → ④ 把规则护栏换成 Policy-as-Code + 分类器 → ⑤ 用 Temporal 托管长时 HITL → ⑥ 上多租户与灰度。
-
----
-
-## 11. 诚实边界（复述）
-
-- 这是**工程学习与架构参考项目**；所有行情/日历/资讯/制度文本均为虚构演示值。
-- 不接真实行情、交易、发布系统；护栏禁止投资建议、收益承诺、代客交易与未来断言。
-- 离线 Mock 模型不理解提示词，因此「提示词质量」评估拆成**提示词结构断言**与**输出断言**两部分，不拿 Mock 输出反推提示词好坏。
-- 向量库未启动时自动降级到 `TeachingVectorStore`，报告与控制台都会显式标 `production_ready=false`；**自研向量存储只用于原理理解**。
-- token 与成本为估算口径，单价为演示值，不是报价。

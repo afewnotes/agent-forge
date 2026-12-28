@@ -76,7 +76,7 @@
 
 > **【R-1｜OpenAI《A practical guide to building agents》/ HF AI Agents Course Unit 3】** 官方指南要求 instructions「use existing documents」，把 SOP / 帮助中心文章转成 Agent 可执行例程，由 **data 类工具**负责检索上下文；HF Unit 3「Agentic RAG」进一步把**检索本身当作 Agent 的工具**，由 Agent 决定何时检索、检索什么。本项目的 `HybridRetriever` 就是这样一个 data 工具。
 
-### 3.2 Chunk 元数据（真实字段）
+### 3.2 Chunk 元数据
 
 ```python
 metadata = {
@@ -340,7 +340,7 @@ docker compose -f deploy/docker-compose.yml up -d qdrant   # 真连开源向量�
 
 **实测（v2.2）**：当前环境未启动 Qdrant/Chroma → 如实降级 `teaching-sqlite-lsh` 且 `production_ready=false`；`--vdb qdrant|chroma` 强制不可用时 `rc=0` 并写 `forced_backend_failed`，链路不中断。
 
-## 8. 验收标准（节选）
+## 8. 验收标准
 
 | 检查 | 判据 | 知识点 |
 |---|---|---|

@@ -71,7 +71,7 @@ flowchart LR
 ```
 - **定量估算口径**：假设日活 10 万、人均 5 轮、单轮 1500 in + 300 out token，通过「70% 高频问题走 L1 语义/前缀缓存 + 意图路由将简单分类分流给快档模型」，可将日均成本压降 60%+，同时通过 Redis Session + Postgres Checkpointer 支撑秒级故障恢复。
 
-### 题目 2：Agent Forge 企业财经新闻研究与多渠道分发 Agent 平台（本课程贯穿系统）
+### 题目 2：Agent Forge 企业财经新闻研究与多渠道分发 Agent 平台
 - **核心架构**：标准 RSS/REST 新闻源 (`sources.py`) → `Planner(DAG)` 拆解 → `L1 并行(Collector || Analyst)` 产出强类型 `AgentPacket` (`ResearchBundle` / `AnalysisBrief`) → `L2 Writer(融合 Agentic RAG + GraphRAG + EvolvingMemory)` → `L3 Reviewer(FactCheckReport) + Evaluator-Optimizer 修订环` → `ResearchReport(facts/inferences 分离)` → `L4 编辑终审与发布放行双 HITL 门` → `RestChannelPublisher` 标准 REST 多渠道分发 + `RedTeam + Ragas + OTLP/Langfuse 全闭环`。
 
 ### 题目 3：企业级 Coding Agent（对标 Claude Code / Cursor Agent）

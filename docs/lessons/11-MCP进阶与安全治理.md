@@ -65,7 +65,7 @@
 
 > **【R-1｜MCP Advanced Topics / modelcontextprotocol.io】** 进阶主题包括 sampling（Server 反向请求 Host 生成）、notifications、文件系统与根目录、传输（stdio / Streamable HTTP）与生产安全；官方安全默认值要求最小权限、来源校验、本地服务谨慎暴露，远程建议 OAuth 2.1。本讲把可落地的部分做成可验证实验，其余在 §9 标为生产差距。
 
-### 3.2 OWASP 映射（正文内嵌条目）
+### 3.2 OWASP 映射
 
 > **【R-2｜OWASP Top 10 for LLM Applications 2025】** 与本项目直接相关的条目：
 > **LLM01 Prompt Injection**（不可信内容劫持指令）、**LLM02 Sensitive Information Disclosure**（密钥/PII 泄露）、
@@ -282,7 +282,7 @@ python3 -m agent_forge --config              # 密钥脱敏显示（与 00 讲�
 
 `labs/stage11` 的 20+ 项 `[PASS]`：握手与工具清单、resources/list/read 返回业务红线、prompts/list、notifications 不破坏协议流、Server 白名单拒绝未知工具、高风险未审批拦截、角色越权拦截、编排层审批后放行、密钥/手机号/邮箱/内部路径识别、脱敏后原文不再出现、三要素同现判 HIGH、路径沙箱、网络白名单、清单覆盖 SKILL.md 与 MCP Server、未审变更被拒、正常链路校验通过、篡改任一记录即被检出、总账含 OWASP 覆盖/授权/脱敏/三要素/沙箱。
 
-## 8. 验收标准（节选）
+## 8. 验收标准
 
 | 检查 | 判据 | 知识点 |
 |---|---|---|

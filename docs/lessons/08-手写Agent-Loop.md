@@ -104,7 +104,7 @@ seen_signatures.add(sig)
 
 `risk == "high" and gate` 时先 `gate.require(state, "approve", payload)`；非交互模式下抛 `Interrupted`，由 `app.py` 写检查点后返回 `paused`。**关键**：审批前工具绝不执行，且挂起状态可跨进程恢复（`15`）。
 
-### 3.6 故意注入一次失败（教学法）
+### 3.6 故意注入一次失败
 
 `fail_once=True` 会把第一次成功的结果替换成 `ToolResult(False, ..., "模拟的工具瞬时失败（教学注入）")`，随后触发重试。目的：让学习者从 trace 里真实看到「失败 → 错误压缩 → 重试 → 恢复」四步，而不是只看文档描述。
 
@@ -131,7 +131,7 @@ seen_signatures.add(sig)
 
 **先手写后框架**：`12` 才对照官方模式，`16` 才谈生产托管。这样选型时知道自己在买什么。
 
-### 3.10 与 Workflow 的分界（预告 `12`）
+### 3.10 与 Workflow 的分界
 
 本讲是「模型拥有控制流」；`workflows.py` 是「代码拥有控制流」。`python3 -m agent_forge --workflow-vs-agent` 会把同一任务真跑两遍，实测 Workflow 3 次 LLM / 0 次工具，Agent 2 轮 / 2 次 LLM / 1 次工具 / `final_answer` 终止。完整对照表与决策树在 `12` 讲 §3。
 

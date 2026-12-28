@@ -123,7 +123,7 @@ system = SECTION_SYSTEM
 
 > **【R-4｜12-Factor Agents「Micro Agents」】** 社区结论是：主流程用**确定性 DAG**，只在 DAG 节点内部放 3–10 步的小循环；不要把一个大自主 Agent 拆成一堆互相聊天的大 Agent。本项目 `03b` 的 `DAGExecutor` + `08` 的 `AgentLoop` 正是这个结构。
 
-### 3.8 与 `03b` 的分工（重要）
+### 3.8 与 `03b` 的分工
 
 v2 之前项目用硬编码 `Orchestrator.ROLES` 顺序 for 循环——那是 Workflow，不是动态编排。v2 之后：
 

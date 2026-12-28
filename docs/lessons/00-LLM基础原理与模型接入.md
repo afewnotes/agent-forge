@@ -182,7 +182,7 @@ def estimate_tokens(text: str) -> int:
 
 项目内部统一用 OpenAI 风格 `Message`；`AnthropicMessagesLLM.build_payload()` 负责在边界处转换。这样上层的 `loop.py` / `agents.py` / `planner.py` 完全不感知后端差异。
 
-### 3.9 两家 API 逐字段对照（本讲最重要的工程表）
+### 3.9 两家 API 逐字段对照
 
 | 维度 | OpenAI Chat Completions | Anthropic Messages API |
 |---|---|---|

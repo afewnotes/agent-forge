@@ -50,7 +50,7 @@
 
 ---
 
-## 3. 原理（本讲核心）
+## 3. 原理
 
 ### 3.1 KV cache 与 prompt caching：省的是 prefill，不是 decode
 

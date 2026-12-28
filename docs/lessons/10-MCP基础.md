@@ -57,7 +57,7 @@
 
 没有协议时，每个 Agent 项目都要为每种数据源写一套适配；有协议后，Server 可被不同 Host 复用，工具清单通过发现获得。
 
-### 3.2 三类原语（本项目真实清单）
+### 3.2 三类原语
 
 | 原语 | 方法 | 本项目内容 |
 |---|---|---|
@@ -107,7 +107,7 @@ Client → notifications/initialized（单向，不期待响应）
 
 `SERVER_INFO` / `PROTOCOL_VERSION = "2025-06-18"` 写在 `server.py`。`instructions` 是 Server 给 Host 的使用说明（例如「数据均为虚构演示值」）。
 
-### 3.5 stdout 纪律（最容易踩的坑）
+### 3.5 stdout 纪律
 
 stdio 传输下 **stdout 是协议通道**：任何 `print()` 调试、日志、traceback 都会变成非法 JSON 帧，让 Client 解析失败。因此 `server.py` 模块文档第一条就写：
 

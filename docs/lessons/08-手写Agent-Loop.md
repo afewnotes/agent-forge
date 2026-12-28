@@ -1,6 +1,6 @@
 # Stage 08 · 手写 Agent Loop（课程分水岭）
 
-> **实验**：`labs/stage08_agent_loop.py` ｜ **代码**：`findesk/loop.py`、`types.py`、`context.py`、`tracing.py`
+> **实验**：`labs/stage08_agent_loop.py` ｜ **代码**：`agent_forge/loop.py`、`types.py`、`context.py`、`tracing.py`
 > **难度**：★★☆☆☆（概念简单，但**最需精读**）｜ **前置**：`07` ｜ **后续**：`09`
 
 ---
@@ -133,7 +133,7 @@ seen_signatures.add(sig)
 
 ### 3.10 与 Workflow 的分界（预告 `12`）
 
-本讲是「模型拥有控制流」；`workflows.py` 是「代码拥有控制流」。`python3 -m findesk --workflow-vs-agent` 会把同一任务真跑两遍，实测 Workflow 3 次 LLM / 0 次工具，Agent 2 轮 / 2 次 LLM / 1 次工具 / `final_answer` 终止。完整对照表与决策树在 `12` 讲 §3。
+本讲是「模型拥有控制流」；`workflows.py` 是「代码拥有控制流」。`python3 -m agent_forge --workflow-vs-agent` 会把同一任务真跑两遍，实测 Workflow 3 次 LLM / 0 次工具，Agent 2 轮 / 2 次 LLM / 1 次工具 / `final_answer` 终止。完整对照表与决策树在 `12` 讲 §3。
 
 ---
 
@@ -221,7 +221,7 @@ flowchart LR
 
 ```bash
 python3 labs/stage08_agent_loop.py
-python3 -m findesk --workflow-vs-agent     # 与 12 讲联动
+python3 -m agent_forge --workflow-vs-agent     # 与 12 讲联动
 python -c "import json;print(json.load(open('.runtime/trace.jsonl',encoding='utf-8').readline()))"
 ```
 
@@ -260,16 +260,16 @@ python -c "import json;print(json.load(open('.runtime/trace.jsonl',encoding='utf
 
 ## 10.5 工程扩展：生命周期钩子中间件与动态工具延迟发现
 
-在最小 `AgentLoop` 骨架上，FinDesk 新增两项生产级横切能力：
+在最小 `AgentLoop` 骨架上，Agent Forge 新增两项生产级横切能力：
 
-1. **生命周期钩子与可插拔中间件（`findesk/hooks.py`）**：
+1. **生命周期钩子与可插拔中间件（`agent_forge/hooks.py`）**：
    - 提供 `HookManager` 与 `before_model` / `after_model` / `before_tool` / `after_tool` 四类切面；
    - 内置 **PII/密钥脱敏**、**低风险只读工具缓存短路**、**调用限流** 与 **全链路审计** 4 个中间件；
    - **安全红线**：`ToolCacheMiddleware` 与钩子短路严格跳过高风险写/发布工具，绝不绕过 `ApprovalGate`。
-   - 演练：`python3 -m findesk --hooks` / `POST /api/v1/capabilities/hooks/run`。
-2. **动态工具发现与延迟加载（`findesk/tool_discovery.py`）**：
+   - 演练：`python3 -m agent_forge --hooks` / `POST /api/v1/capabilities/hooks/run`。
+2. **动态工具发现与延迟加载（`agent_forge/tool_discovery.py`）**：
    - `DeferredToolCatalog` 仅常驻核心工具 Schema，其余工具通过 BM25 按任务语义检索（`search(query, top_k, max_risk)`）后按需挂载（`activate()`），显著降低工具数量膨胀导致的 Schema Token 消耗。
-   - 演练：`python3 -m findesk --tool-discovery` / `POST /api/v1/capabilities/tools/search`。
+   - 演练：`python3 -m agent_forge --tool-discovery` / `POST /api/v1/capabilities/tools/search`。
 
 ---
 

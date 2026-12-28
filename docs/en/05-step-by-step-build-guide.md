@@ -16,7 +16,7 @@ This guide outlines the incremental construction path of an enterprise agent pla
 | **07** | L1/L4 | AI Gateway (rate limit/quotas/routing), AG-UI SSE streaming, AST + `python -I` sandbox | `gateway.py`, `streaming.py`, `sandbox.py` | `labs/v3_01_gateway_streaming_sandbox.py` |
 | **08** | L4 | OpenTelemetry/Langfuse tracing, Ragas + Judge evaluation, OWASP ASI01–10 red-team | `tracing.py`, `observability.py`, `evals.py`, `redteam.py` | `labs/stage14_evals_observability.py`, `labs/v3_04_redteam_eval_frameworks.py` |
 | **09** | L5 | Application assembly, cost ledger, CLI orchestration, single-vs-multi comparison | `app.py`, `costing.py`, `__main__.py` | `labs/stage04_cost_control.py`, `labs/stage16_enterprise.py` |
-| **10** | L5 | DDD domain services, operations console (Web + SSE), FastAPI gateway, Streamlit dashboard | `admin.py`, `services/*`, `api/`, `web.py`, `ui/streamlit_app.py` | `python3 -m findesk --serve` |
+| **10** | L5 | DDD domain services, operations console (Web + SSE), FastAPI gateway, Streamlit dashboard | `admin.py`, `services/*`, `api/`, `web.py`, `ui/streamlit_app.py` | `python3 -m agent_forge --serve` |
 | **11** | L5 | 12 runtime capabilities, RBAC user/resource isolation, interactive `tutorial.html` workbench | `auth.py`, `services/capabilities_service.py`, `tutorial.html` | `tests/test_tutorial_html.py` |
 
 ## Running Verification Labs

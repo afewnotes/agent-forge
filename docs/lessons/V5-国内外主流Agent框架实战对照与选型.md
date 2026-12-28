@@ -43,10 +43,10 @@
 
 ## 3. 深入原理与选型决策
 
-### 3.1 同题代码实现对照（FinDesk 采编任务）
+### 3.1 同题代码实现对照（Agent Forge 采编任务）
 > **【R-1｜2026 主流框架工程共识】** 所有框架底层本质都是 **Loop + State + Tool Dispatch + Persistence**，差异只在于把哪一层抽象掉、把控制流交给代码还是模型。
 
-- **LangGraph**：用 `StateGraph(FinDeskState)` 显式定义节点与条件边，编译时挂载 `PostgresSaver` 与 `interrupt_before=['publish']`，最贴近 `FinDesk` 的 Plan DAG + SQLite Checkpointer 思想；
+- **LangGraph**：用 `StateGraph(AgentState)` 显式定义节点与条件边，编译时挂载 `PostgresSaver` 与 `interrupt_before=['publish']`，最贴近 `Agent Forge` 的 Plan DAG + SQLite Checkpointer 思想；
 - **OpenAI Agents SDK**：用 `handoffs=[reviewer]` 表达角色切换，用 `output_guardrails` 拦截违规词；
 - **Claude Agent SDK**：通过 `ClaudeAgentOptions(setting_sources=['project'])` 自动加载 `SKILL.md` 与 `mcp__*` 工具；
 - **PydanticAI**：通过 `output_type=FlashNewsBrief` 强制每次响应落入强类型模型并自动触发校验重试；
@@ -80,7 +80,7 @@ flowchart TD
 ## 5. 动手实验与验收
 
 ```powershell
-python3 -m findesk --frameworks --json
+python3 -m agent_forge --frameworks --json
 python3 labs/v3_04_redteam_eval_frameworks.py
 ```
 

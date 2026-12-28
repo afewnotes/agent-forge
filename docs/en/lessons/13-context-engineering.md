@@ -1,6 +1,6 @@
 # Lesson 13 · Context Engineering
 
-> **Lab**: `labs/stage13_context_engineering.py` · **Code**: `findesk/context.py`, `findesk/compress.py`
+> **Lab**: `labs/stage13_context_engineering.py` · **Code**: `agent_forge/context.py`, `agent_forge/compress.py`
 
 ## Guiding Questions
 

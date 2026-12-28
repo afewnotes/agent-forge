@@ -1,6 +1,6 @@
 # Lesson 11 · MCP Advanced & Security Governance
 
-> **Lab**: `labs/stage11_security_mcp_advanced.py` · **Code**: `findesk/security.py`, `findesk/guardrails.py`, `findesk/mcp/`
+> **Lab**: `labs/stage11_security_mcp_advanced.py` · **Code**: `agent_forge/security.py`, `agent_forge/guardrails.py`, `agent_forge/mcp/`
 
 ## Guiding Questions
 

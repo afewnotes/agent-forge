@@ -1,12 +1,12 @@
 # Advanced V5 · Agent Framework Comparison & Selection
 
-> **Lab**: `labs/v3_04_redteam_eval_frameworks.py` · **Code**: `findesk/engines/`
+> **Lab**: `labs/v3_04_redteam_eval_frameworks.py` · **Code**: `agent_forge/engines/`
 
 ## Guiding Questions
 
 1. When should a team build a lightweight custom harness versus adopting **LangGraph**, **OpenAI Agents SDK**, **Claude Agent SDK**, **PydanticAI**, or a visual builder like **Dify / Coze**?
 2. What hidden lock-in costs appear when an agent framework owns your state persistence, prompt templates, or observability schema?
-3. How do you design an **engine adapter boundary** (`findesk/engines/`) so you can swap orchestration engines without rewriting domain logic?
+3. How do you design an **engine adapter boundary** (`agent_forge/engines/`) so you can swap orchestration engines without rewriting domain logic?
 
 ## Engineering Selection Matrix
 
@@ -20,4 +20,4 @@
 
 ## Decoupling Principle
 
-Keep **domain services, tool contracts, storage, RBAC, and evaluation gates** in framework-agnostic Python modules (`findesk/services/`), and treat the orchestration engine (`Orchestrator` vs. `LangGraph StateGraph`) as a swappable adapter behind a clean interface.
+Keep **domain services, tool contracts, storage, RBAC, and evaluation gates** in framework-agnostic Python modules (`agent_forge/services/`), and treat the orchestration engine (`Orchestrator` vs. `LangGraph StateGraph`) as a swappable adapter behind a clean interface.

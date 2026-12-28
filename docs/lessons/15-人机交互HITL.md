@@ -1,6 +1,6 @@
 # Stage 15 · 人机交互 HITL（审批门 / 中断恢复 / 状态编辑 / 澄清追问）
 
-> **实验**：`labs/stage15_hitl.py`、`labs/stage16_enterprise.py` ｜ **代码**：`findesk/hitl.py`、`app.py`、`memory.py`、`web.py`、`ui/streamlit_app.py`
+> **实验**：`labs/stage15_hitl.py`、`labs/stage16_enterprise.py` ｜ **代码**：`agent_forge/hitl.py`、`app.py`、`memory.py`、`web.py`、`ui/streamlit_app.py`
 > **难度**：★★★★★ ｜ **前置**：`09`/`14` ｜ **后续**：`16` 企业级整合
 
 ---
@@ -41,7 +41,7 @@
 |---|---|---|---|
 | HITL | Human-in-the-loop：在关键决策点把人接入控制流 | 不是「出结果后给人看一眼」 | `hitl.py` |
 | interrupt | 暂停执行并持久化状态，等待外部输入 | 不是 sleep / 阻塞等待 | `ApprovalGate.require` |
-| resume | 用结构化决策从检查点继续，**不重跑已完成节点** | 不是「重新跑一遍」 | `ApprovalGate.resume` / `FinDeskApp.resume` |
+| resume | 用结构化决策从检查点继续，**不重跑已完成节点** | 不是「重新跑一遍」 | `ApprovalGate.resume` / `AgentApp.resume` |
 | thread_id | 检查点主键，一次业务运行一个线程 | 不是 run_id；run_id 是轨迹标识 | `RunState.thread_id` |
 | pending | 挂起时写入状态的待决事项（id/kind/phase/payload/options） | 不是「打印出来的提示文本」 | `build_pending` |
 | decision | `{decision, value, operator, at}` 结构化人工输入 | 不是自由文本；`value` 才是改稿正文 | `_console_loop` / `--decision/--value` |
@@ -134,7 +134,7 @@ if base in ("approve", "save", "answer"):
 ```mermaid
 stateDiagram-v2
     [*] --> init: RunState(scenario)
-    init --> running: FinDeskApp.run
+    init --> running: AgentApp.run
     running --> paused_edit: require("edit") + save_checkpoint + Interrupted
     paused_edit --> resumed_edit: resume(thread_id, save|approve|reject)
     resumed_edit --> paused_approve: require("approve")（归档前）
@@ -148,14 +148,14 @@ stateDiagram-v2
 |---|---|---|
 | `require` | `hitl.py` | pending 写入 **先于** 抛异常 |
 | `resume`（gate 层） | `ApprovalGate.resume` | 清 `pending`、`phase=resumed:<kind>`、再落盘、emit `hitl/resume` |
-| `resume`（app 层） | `FinDeskApp.resume` | 不重跑节点，只接上人工决策；写审计链 |
+| `resume`（app 层） | `AgentApp.resume` | 不重跑节点，只接上人工决策；写审计链 |
 | `_finalize_resume` | `app.py` | 用 `Tracer.load(run_id)` 的**完整轨迹**重算 eval / cost / dashboard / last_report |
 
 > **【R-4｜LangGraph Persistence】** Checkpointer 是 **thread 级短期状态**（会话连续、HITL、time travel、容错），Store 是 **跨 thread 长期记忆**；`InMemorySaver` 重启即丢。本项目的 `MemoryStore`（SQLite）对应 Checkpointer，长期 KV / episodes 对应 Store，见 `09` 讲。
 
 ### 3.5 两道审批门与高风险工具
 
-FinDesk 主链路把「人」放在两个不同性质的位置：
+Agent Forge 主链路把「人」放在两个不同性质的位置：
 
 | 门 | kind | 拦截对象 | options | 放行后 |
 |---|---|---|---|---|
@@ -193,9 +193,9 @@ def _finalize_resume(self, state, thread_id) -> RunReport:
 
 | 界面 | 入口 | 行为 |
 |---|---|---|
-| 内置零依赖 Web | `python3 -m findesk --serve` → `/` 的「⑦ 人在回路」区 | `STORE.list_pending()` 列出待审，渲染草稿 / 风险标记 / 表单（`thread_id` 隐藏域、`value` textarea、三个按钮）→ POST `/act` → `APP.resume(tid, decision, value)` |
-| Streamlit | `python3 -m streamlit run ui/streamlit_app.py` → 「审批门」页 | 读同一份 `.runtime/dashboard.json` + 检查点，调用 `FinDeskApp.resume` |
-| CLI | `python3 -m findesk --resume <thread_id> --decision approve [--value ...]` | 无界面、可脚本化、可 CI 调用 |
+| 内置零依赖 Web | `python3 -m agent_forge --serve` → `/` 的「⑦ 人在回路」区 | `STORE.list_pending()` 列出待审，渲染草稿 / 风险标记 / 表单（`thread_id` 隐藏域、`value` textarea、三个按钮）→ POST `/act` → `APP.resume(tid, decision, value)` |
+| Streamlit | `python3 -m streamlit run ui/streamlit_app.py` → 「审批门」页 | 读同一份 `.runtime/dashboard.json` + 检查点，调用 `AgentApp.resume` |
+| CLI | `python3 -m agent_forge --resume <thread_id> --decision approve [--value ...]` | 无界面、可脚本化、可 CI 调用 |
 
 三条入口都走同一个 `resume(thread_id, decision, value)`，因此**决策口径不会分裂**；这也是 `14` 讲「统一数据契约」在交互侧的延伸。
 
@@ -219,7 +219,7 @@ Web 控制台的总览页因此能同时展示「计划 DAG 节点 `deferred_to_
 
 ```mermaid
 sequenceDiagram
-    participant P1 as "进程 A：python3 -m findesk"
+    participant P1 as "进程 A：python3 -m agent_forge"
     participant G as "ApprovalGate"
     participant DB as "SQLite 检查点"
     participant UI as "审核台（Web / Streamlit / CLI）"
@@ -331,9 +331,9 @@ flowchart TB
 | `hitl.py::ask_human_tool` | `(question, state, gate) -> dict` | 把「联系人」建模为结构化工具调用 |
 | `types.py::RunState` | dataclass，含 `pending` / `phase` / `scratch` | 可序列化状态载体 |
 | `memory.py::MemoryStore.save_checkpoint / load_checkpoint / list_pending` | — | SQLite 检查点 |
-| `app.py::FinDeskApp.run` | `except Interrupted` 分支 | 挂起时统一落盘治理/可视化产物 |
+| `app.py::AgentApp.run` | `except Interrupted` 分支 | 挂起时统一落盘治理/可视化产物 |
 | `app.py::_checkpoint_out` | `(state) -> dict` | 带出 plan / execution / draft / risk_mark / publish |
-| `app.py::FinDeskApp.resume` | `(thread_id, decision, value="") -> RunReport` | 两道门 + 三分支 |
+| `app.py::AgentApp.resume` | `(thread_id, decision, value="") -> RunReport` | 两道门 + 三分支 |
 | `app.py::_finalize_resume` | `(state, thread_id) -> RunReport` | 完整轨迹重算评估 / 成本 / 报告 |
 | `web.py::Handler.do_POST /act` | 表单 → `APP.resume` | Web 审核台 |
 | `ui/streamlit_app.py` 「审批门」页 | — | 主界面审批入口 |
@@ -347,11 +347,11 @@ python3 labs/stage15_hitl.py
 python3 labs/stage16_enterprise.py
 
 # 真实主链路（三个进程、两次恢复）
-python3 -m findesk                                  # status=paused, kind=edit
-python3 -m findesk --resume <thread_id> --decision approve     # paused, kind=approve
-python3 -m findesk --resume <thread_id> --decision approve     # done
-python3 -m findesk --resume <thread_id> --decision save --value "编辑定稿正文"
-python3 -m findesk --serve                         # Web 审核台 / 总览「⑦ 人在回路」
+python3 -m agent_forge                                  # status=paused, kind=edit
+python3 -m agent_forge --resume <thread_id> --decision approve     # paused, kind=approve
+python3 -m agent_forge --resume <thread_id> --decision approve     # done
+python3 -m agent_forge --resume <thread_id> --decision save --value "编辑定稿正文"
+python3 -m agent_forge --serve                         # Web 审核台 / 总览「⑦ 人在回路」
 ```
 
 **Stage 15 lab 实测（2026-11-20，v2.2，离线 Mock）**：
@@ -374,7 +374,7 @@ python3 -m findesk --serve                         # Web 审核台 / 总览「�
 ④ 首轮 trace 84 事件：span 26 / orchestration 25 / context 7 / llm_call 7 /
    tool_result 4 / multiagent 6 / hitl 1 …
    token in=5838 out=1309，估算成本 $0.016611
-   MCP serverInfo={'name':'findesk-finance-server','version':'1.0.0'}
+   MCP serverInfo={'name':'agent-forge-server','version':'1.0.0'}
    Skills L2 全文=['flash-news-writing','market-attribution','compliance-redline']
 [PASS] ×6：全链路 / 两道门 / 跨进程恢复 / MCP 握手 / Skills 审计 / trace+成本
 ```

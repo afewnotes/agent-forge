@@ -1,6 +1,6 @@
 # Lesson 00 · LLM Fundamentals & Dual-Protocol Integration
 
-> **Lab**: `labs/stage01_concepts.py` · **Code**: `findesk/config.py`, `findesk/llm.py`, `findesk/types.py`
+> **Lab**: `labs/stage01_concepts.py` · **Code**: `agent_forge/config.py`, `agent_forge/llm.py`, `agent_forge/types.py`
 
 ## Guiding Questions
 
@@ -12,7 +12,7 @@
 
 ## Core Concepts
 
-| Term | Engineering Definition | Common Misconception | FinDesk Entry Point |
+| Term | Engineering Definition | Common Misconception | Agent Forge Entry Point |
 |---|---|---|---|
 | **Token** | Subword unit produced by a BPE tokenizer (~4 English chars or ~1 CJK char per token) | Treating `estimate_tokens()` as exact billing usage instead of reading provider `usage` | `llm.py::estimate_tokens` |
 | **Prefill / Decode** | Prefill processes the entire prompt in parallel; decode generates one token per step sequentially | Assuming KV Cache eliminates decode cost (it avoids recomputing past K/V, but decode remains bandwidth-bound) | `caching.py` |
@@ -50,6 +50,6 @@ flowchart LR
 ## Verification
 
 ```bash
-python3 -m findesk --config
+python3 -m agent_forge --config
 python3 labs/stage01_concepts.py
 ```

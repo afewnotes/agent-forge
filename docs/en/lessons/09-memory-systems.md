@@ -1,6 +1,6 @@
 # Lesson 09 · Memory Systems: Session, State & Long-Term
 
-> **Lab**: `labs/stage09_memory.py` · **Code**: `findesk/memory.py`, `findesk/auth.py`, `findesk/db.py`
+> **Lab**: `labs/stage09_memory.py` · **Code**: `agent_forge/memory.py`, `agent_forge/auth.py`, `agent_forge/db.py`
 
 ## Guiding Questions
 
@@ -10,7 +10,7 @@
 
 ## Three-Tier Memory Architecture
 
-| Tier | Scope | Persistence | Retrieval Mechanism | FinDesk Backing |
+| Tier | Scope | Persistence | Retrieval Mechanism | Agent Forge Backing |
 |---|---|---|---|---|
 | **Working Context** | Single LLM call | In-memory | Assembled per turn within token budget | `context.py` |
 | **Session & Checkpoints** | Single thread / workflow run | SQLite / PostgreSQL | Loaded by `thread_id` for resume & time-travel | `db.py`, `timetravel.py` |

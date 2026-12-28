@@ -1,6 +1,6 @@
 # Lesson 10 · MCP Fundamentals: Primitives & stdio JSON-RPC
 
-> **Lab**: `labs/stage10_mcp_basics.py` · **Code**: `findesk/mcp/server.py`, `findesk/mcp/client.py`, `findesk/mcp/manager.py`
+> **Lab**: `labs/stage10_mcp_basics.py` · **Code**: `agent_forge/mcp/server.py`, `agent_forge/mcp/client.py`, `agent_forge/mcp/manager.py`
 
 ## Guiding Questions
 
@@ -20,7 +20,7 @@
 
 ```mermaid
 sequenceDiagram
-    participant Host as FinDesk MCP Client
+    participant Host as Agent Forge MCP Client
     participant Srv as MCP Server (subprocess)
     Host->>Srv: initialize (protocolVersion, capabilities)
     Srv-->>Host: result (serverInfo, capabilities)
@@ -34,4 +34,4 @@ sequenceDiagram
 ## Engineering Discipline
 
 - **Strict `stdout` Framing**: In `stdio` transport, `stdout` is reserved exclusively for newline-delimited JSON-RPC frames; all server logs must go to `stderr`.
-- **Lazy Multi-Server Management**: `MCPManager` (`findesk/mcp/manager.py`) registers multiple servers with `owner_id` isolation, connects on demand per task, and tears down idle subprocesses cleanly to prevent resource leaks.
+- **Lazy Multi-Server Management**: `MCPManager` (`agent_forge/mcp/manager.py`) registers multiple servers with `owner_id` isolation, connects on demand per task, and tears down idle subprocesses cleanly to prevent resource leaks.

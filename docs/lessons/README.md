@@ -1,7 +1,7 @@
-# 架构演进手册 · 索引与阅读规范（FinDesk · L1 → L5 · 27 份）
+# 架构演进手册 · 索引与阅读规范（Agent Forge · L1 → L5 · 27 份）
 
-> **FinDesk 分层架构体系（L1 → L5 五层演进）**：按 **L1 LLM 基础 → L2 AI 应用开发 → L3 Agent 工程 → L4 生产工程化 → L5 产品与业务落地** 组织全部 **27 份架构手册** + 互动网页工作台 `tutorial.html` + 渐进演进分支 `learn/v5-step-by-step`。
-> 贯穿系统：**FinDesk**（企业级 AI Agent 编排与运营平台参考实现，默认以「财经资讯研究 + 多渠道分发」为端到端业务样板，突出 **单 Agent `AgentLoop` → 多 Agent `Orchestrator` + `SpecialistAgent` + 强类型 `AgentPacket`** 与 **自研 DAG ↔ LangGraph 双引擎** 演进）。
+> **Agent Forge 分层架构体系（L1 → L5 五层演进）**：按 **L1 LLM 基础 → L2 AI 应用开发 → L3 Agent 工程 → L4 生产工程化 → L5 产品与业务落地** 组织全部 **27 份架构手册** + 互动网页工作台 `tutorial.html` + 渐进演进分支 `learn/v5-step-by-step`。
+> 贯穿系统：**Agent Forge**（企业级 AI Agent 编排与运营平台参考实现，默认以「财经资讯研究 + 多渠道分发」为端到端业务样板，突出 **单 Agent `AgentLoop` → 多 Agent `Orchestrator` + `SpecialistAgent` + 强类型 `AgentPacket`** 与 **自研 DAG ↔ LangGraph 双引擎** 演进）。
 
 ---
 
@@ -61,7 +61,7 @@
 | **V3** | [MCP Streamable HTTP 与 A2A 协议](V3-MCP流式HTTP与A2A跨节点协议.md) | `POST/GET/DELETE /mcp` + Session + OAuth 2.1、A2A Agent Card 与跨节点委派 | `labs/v3_03_mcp_http_a2a.py` | `mcp/http_server.py`, `a2a.py`, `AGENTS.md` | `--mcp-http` / `--a2a` |
 | **V4** | [OWASP 红队、Ragas 评估与多模态 Voice](V4-OWASP红队Ragas评估与多模态Voice.md) | OWASP Agentic ASI01–10 红队、Ragas 四维、Judge 偏置校准、Canary 灰度、多模态/Voice | `labs/v3_04_redteam_eval_frameworks.py` | `redteam.py`, `evals.py`, `multimodal.py` | `--redteam` / `--eval-v3` / `--multimodal` |
 | **V5** | [国内外主流 Agent 框架实战对照与选型](V5-国内外主流Agent框架实战对照与选型.md) | LangGraph / OpenAI SDK / Claude SDK / PydanticAI / CrewAI / Dify / Coze / Spring AI Alibaba / Qwen-Agent | `labs/v3_04_redteam_eval_frameworks.py` | `frameworks/compare.py` | `--frameworks` |
-| **V6** | [企业级系统设计与 AI Agent 面试实战手册](V6-企业级系统设计与AI-Agent面试实战手册.md) | 30+ 高频真题（含追问反杀）+ 4 套大厂白板系统设计（客服/FinDesk/Coding/Text-to-SQL） | — | 全仓综合 + 网页面试闪卡 | — |
+| **V6** | [企业级系统设计与 AI Agent 面试实战手册](V6-企业级系统设计与AI-Agent面试实战手册.md) | 30+ 高频真题（含追问反杀）+ 4 套大厂白板系统设计（客服/Agent Forge/Coding/Text-to-SQL） | — | 全仓综合 + 网页面试闪卡 | — |
 
 ### 2.3 配套互动网页工作台 `tutorial.html` (v3.0)
 
@@ -161,22 +161,22 @@
 cd /path/to/agent-forge
 
 # 模型配置（脱敏显示两家 API Key 状态）
-python3 -m findesk --config
-python3 -m findesk --config --json
+python3 -m agent_forge --config
+python3 -m agent_forge --config --json
 
 # 工作流 vs Agent 对照实例
-python3 -m findesk --workflow-vs-agent
+python3 -m agent_forge --workflow-vs-agent
 
 # v2.3 专题四条命令
-python3 -m findesk --cache         # prompt 前缀命中/失效、四层缓存、节省策略与成本复盘
-python3 -m findesk --compress      # 五级压缩、压缩比、逐级 token、关键事实接地检查
-python3 -m findesk --finetune      # SFT 数据集 / LoRA 参数与显存 / 训练成本 / A-B 门禁
-python3 -m findesk --reasoning     # 五策略质量与完整 token 成本对照（--json 可看字段）
+python3 -m agent_forge --cache         # prompt 前缀命中/失效、四层缓存、节省策略与成本复盘
+python3 -m agent_forge --compress      # 五级压缩、压缩比、逐级 token、关键事实接地检查
+python3 -m agent_forge --finetune      # SFT 数据集 / LoRA 参数与显存 / 训练成本 / A-B 门禁
+python3 -m agent_forge --reasoning     # 五策略质量与完整 token 成本对照（--json 可看字段）
 
 # 主链路（离线 Mock，零 Key）
-python3 -m findesk --json
-python3 -m findesk --resume <thread_id> --decision approve
-python3 -m findesk --resume <thread_id> --decision approve
+python3 -m agent_forge --json
+python3 -m agent_forge --resume <thread_id> --decision approve
+python3 -m agent_forge --resume <thread_id> --decision approve
 
 # 单讲实验 / 全量实验 / 专题实验
 python3 labs/stage12_workflow_patterns.py
@@ -185,17 +185,17 @@ python3 labs/topic_cache_tokens.py
 python3 labs/topic_model_adaptation.py
 
 # 12 项通用 Agent 能力中心 CLI（均支持离线零 Key 实跑）
-python3 -m findesk --hooks               # 生命周期钩子与中间件（PII脱敏/缓存短路/限流/审计）
-python3 -m findesk --handoff             # 动态多 Agent 控制权移交
-python3 -m findesk --timetravel          # 检查点时间旅行、分支 Fork 与 Diff
-python3 -m findesk --tool-discovery      # 动态工具发现与延迟加载（BM25 + Token 节省）
-python3 -m findesk --semantic-cache      # L1 精确 + L2 语义响应缓存
-python3 -m findesk --auto-compress       # 水位驱动上下文自动压缩
-python3 -m findesk --skill-manager       # Skill 生命周期管理与 BM25 自动加载
-python3 -m findesk --mcp-manager         # MCP 多服务管理与按任务延迟挂载
-python3 -m findesk --acp                 # ACP (Agent Client Protocol) 会话与权限确认
-python3 -m findesk --reflection          # Actor-Critic 反思修正闭环
-python3 -m findesk --debate              # 多角色辩论与加权投票共识（含合规一票否决）
+python3 -m agent_forge --hooks               # 生命周期钩子与中间件（PII脱敏/缓存短路/限流/审计）
+python3 -m agent_forge --handoff             # 动态多 Agent 控制权移交
+python3 -m agent_forge --timetravel          # 检查点时间旅行、分支 Fork 与 Diff
+python3 -m agent_forge --tool-discovery      # 动态工具发现与延迟加载（BM25 + Token 节省）
+python3 -m agent_forge --semantic-cache      # L1 精确 + L2 语义响应缓存
+python3 -m agent_forge --auto-compress       # 水位驱动上下文自动压缩
+python3 -m agent_forge --skill-manager       # Skill 生命周期管理与 BM25 自动加载
+python3 -m agent_forge --mcp-manager         # MCP 多服务管理与按任务延迟挂载
+python3 -m agent_forge --acp                 # ACP (Agent Client Protocol) 会话与权限确认
+python3 -m agent_forge --reflection          # Actor-Critic 反思修正闭环
+python3 -m agent_forge --debate              # 多角色辩论与加权投票共识（含合规一票否决）
 
 # 全量测试
 python3 -W error::ResourceWarning -m unittest discover -s tests -v

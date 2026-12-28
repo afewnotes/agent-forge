@@ -1,7 +1,7 @@
 # V3 · MCP Streamable HTTP、A2A 跨节点协议与协议栈全景（M3）
 
 > **模块归属**：模块四（L11–L13） ｜ **架构里程碑**：M3（标准化互联与前后端协议层）
-> **核心代码**：`findesk/mcp/http_server.py`、`findesk/a2a.py`、`findesk/streaming.py`、`AGENTS.md`
+> **核心代码**：`agent_forge/mcp/http_server.py`、`agent_forge/a2a.py`、`agent_forge/streaming.py`、`AGENTS.md`
 > **实验脚本**：`labs/v3_03_mcp_http_a2a.py` ｜ **CLI**：`--mcp-http` / `--a2a`
 
 ---
@@ -84,7 +84,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TB
-    UI["前端/控制台 (AG-UI over SSE)"] <--> Editor["主 Agent (FinDesk Orchestrator)"]
+    UI["前端/控制台 (AG-UI over SSE)"] <--> Editor["主 Agent (Agent Forge Orchestrator)"]
     Editor <-- "横向 A2A (JSON-RPC + AgentCard)" --> Compliance["远端合规 Agent (A2AServer)"]
     Editor <-- "纵向 MCP (Streamable HTTP + OAuth 2.1)" --> MCPHTTP["远程数据网关 (MCPHTTPServer)"]
     Editor -. "stdio JSON-RPC" .-> MCPLocal["本地 MCP 子进程"]
@@ -94,8 +94,8 @@ flowchart TB
 
 ## 6. 真实代码落点
 
-- `findesk/mcp/http_server.py`：`MCPSessionRegistry`、`MCPHTTPServer`、`MCPStreamableHTTPClient`、`demo_mcp_http_report()`
-- `findesk/a2a.py`：`AgentCard`、`A2ATask`、`Artifact`、`A2AServer`、`A2AClient`、`demo_a2a_report()`
+- `agent_forge/mcp/http_server.py`：`MCPSessionRegistry`、`MCPHTTPServer`、`MCPStreamableHTTPClient`、`demo_mcp_http_report()`
+- `agent_forge/a2a.py`：`AgentCard`、`A2ATask`、`Artifact`、`A2AServer`、`A2AClient`、`demo_a2a_report()`
 - `AGENTS.md`：仓库根目录导航与红线规范
 
 ---
@@ -103,8 +103,8 @@ flowchart TB
 ## 7. 动手实验与验收
 
 ```powershell
-python3 -m findesk --mcp-http --json
-python3 -m findesk --a2a --json
+python3 -m agent_forge --mcp-http --json
+python3 -m agent_forge --a2a --json
 python3 labs/v3_03_mcp_http_a2a.py
 python3 -W error::ResourceWarning -m unittest tests.test_v3_protocols_rag -v
 ```
@@ -127,15 +127,15 @@ python3 -W error::ResourceWarning -m unittest tests.test_v3_protocols_rag -v
 
 ## 9.5 工程扩展：MCP 多服务管理器与 ACP (Agent Client Protocol)
 
-为了补齐企业级开放协议拼图，FinDesk 新增两项协议工程能力：
+为了补齐企业级开放协议拼图，Agent Forge 新增两项协议工程能力：
 
-1. **多 MCP Server 统一管理与按任务延迟加载（`findesk/mcp/manager.py`）**：
+1. **多 MCP Server 统一管理与按任务延迟加载（`agent_forge/mcp/manager.py`）**：
    - `MCPManager` 支持集中管理多套 `stdio` / `Streamable HTTP` MCP 服务配置（`MCPServerConfig`），按任务关键词匹配自动连接并挂载命名空间工具，结束时经由 `close_all()` 确定性回收子进程与 HTTP 句柄（零 `ResourceWarning`）。
-   - 演练：`python3 -m findesk --mcp-manager` / `GET /api/v1/capabilities/mcp` / `POST /api/v1/capabilities/mcp/auto-load`。
-2. **ACP（Agent Client Protocol）客户端会话协议（`findesk/acp.py`）**：
+   - 演练：`python3 -m agent_forge --mcp-manager` / `GET /api/v1/capabilities/mcp` / `POST /api/v1/capabilities/mcp/auto-load`。
+2. **ACP（Agent Client Protocol）客户端会话协议（`agent_forge/acp.py`）**：
    - 面向 IDE / 桌面端 / 终端客户端接入，实现标准 JSON-RPC 生命周期（`initialize` → `session/new` → `session/prompt` → `session/cancel`），支持流式 `session/update` 通知以及高风险写操作的客户端权限确认（未授权返回 `stopReason="permission_denied"`）。
    - 至此仓库完整贯通 **MCP（Agent ↔ 工具/数据）+ A2A（Agent ↔ Agent）+ ACP（Client/IDE ↔ Agent）+ AG-UI（Web UI ↔ Agent）** 四大开放协议。
-   - 演练：`python3 -m findesk --acp` / `POST /api/v1/capabilities/acp/prompt`。
+   - 演练：`python3 -m agent_forge --acp` / `POST /api/v1/capabilities/acp/prompt`。
 
 ---
 

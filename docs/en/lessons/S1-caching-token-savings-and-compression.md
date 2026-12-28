@@ -1,6 +1,6 @@
 # Topic S1 · Caching, Token Economics & Context Compression
 
-> **Lab**: `labs/topic_cache_tokens.py` · **Code**: `findesk/caching.py`, `findesk/compress.py`
+> **Lab**: `labs/topic_cache_tokens.py` · **Code**: `agent_forge/caching.py`, `agent_forge/compress.py`
 
 ## Guiding Questions
 
@@ -28,7 +28,7 @@
 ## Verification
 
 ```bash
-python3 -m findesk --semantic-cache
-python3 -m findesk --auto-compress
+python3 -m agent_forge --semantic-cache
+python3 -m agent_forge --auto-compress
 python3 labs/topic_cache_tokens.py
 ```

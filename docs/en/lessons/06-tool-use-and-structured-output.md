@@ -1,6 +1,6 @@
 # Lesson 06 · Tool Use (ACI) & Structured Output
 
-> **Lab**: `labs/stage06_tool_use.py` · **Code**: `findesk/tools.py`, `findesk/structured.py`
+> **Lab**: `labs/stage06_tool_use.py` · **Code**: `agent_forge/tools.py`, `agent_forge/structured.py`
 
 ## Guiding Questions
 

@@ -1,6 +1,6 @@
 # Stage 03b · 任务拆解与 DAG 编排
 
-> **实验**：`labs/stage03b_planning_orchestration.py` ｜ **代码**：`findesk/planner.py`、`orchestrator.py`、`agents.py`
+> **实验**：`labs/stage03b_planning_orchestration.py` ｜ **代码**：`agent_forge/planner.py`、`orchestrator.py`、`agents.py`
 > **难度**：★★★★★（全课程最难，建议精读）｜ **前置**：`03a` ｜ **后续**：`04`
 
 ---
@@ -373,8 +373,8 @@ state.scratch["execution"] = report.to_dict()   # v2.1 修复：执行报告进�
 
 ```bash
 python3 labs/stage03b_planning_orchestration.py
-python3 -m findesk --json                 # 看 plan.source / execution.layers / parallel_peak
-python3 -m findesk --dashboard           # 泳道图与 DAG 图数据
+python3 -m agent_forge --json                 # 看 plan.source / execution.layers / parallel_peak
+python3 -m agent_forge --dashboard           # 泳道图与 DAG 图数据
 ```
 
 实测（2026-11-20，v2.2）：主链路 Plan DAG **5 层**、峰值并行 **2**；完整 trace **89 事件**、`eval overall=1.0`；重规划与降级节点被正确激活；成本护栏「放行」。

@@ -1,4 +1,4 @@
-# 企业级 Agent 能力全景（FinDesk v3.0 · 10 域 82 项）
+# 企业级 Agent 能力全景（Agent Forge v3.0 · 10 域 82 项）
 
 > 版本：v3.0 ｜ 2026-11-24
 > 目的：回答「一个完整的企业级 Agent 系统到底需要哪些能力，教程覆盖到哪一步，哪些属于生产级外部基础设施路线」。
@@ -184,11 +184,11 @@
 | J1 | 增量分层索引（Delta + 墓碑 + Compact） | 实时 RAG 索引架构 | `rag.IncrementalIndexer` | ✅ | 热写/逻辑删/合并主索引不全量重建 |
 | J2 | Cross-Encoder 交互精排 | 高级 RAG 调优 | `rag.CrossEncoderReranker` | 🟡 | 标准库确定性特征精排，预留外部 HTTP Rerank |
 | J3 | Agentic RAG 自纠错与主动拒答 | HF Unit 3 / Self-RAG | `rag.AgenticRAG` | ✅ | 改写命中 + 领域外问题 `abstained` |
-| J4 | OWASP Agentic Top 10 (ASI01–10) 映射 | OWASP Agentic 2026 | `security.OWASP_AGENTIC_2026` | ✅ | 全 10 项对应 FinDesk 控制落点 |
+| J4 | OWASP Agentic Top 10 (ASI01–10) 映射 | OWASP Agentic 2026 | `security.OWASP_AGENTIC_2026` | ✅ | 全 10 项对应 Agent Forge 控制落点 |
 | J5 | 自动化红队对抗测试套件 | Promptfoo 范式 | `redteam.RedTeamSuite` | ✅ | 10 类攻击 100% 拦截，`--redteam` 可复现 |
 | J6 | 多模态研报（文本/表格/图表）切片 | Layout-Aware RAG | `multimodal.MultimodalDocumentParser` | ✅ | 保留表头与 VLM 图表摘要，不截断表格 |
 | J7 | Voice Agent 架构与 Barge-in 状态机 | Realtime Voice Spec | `multimodal.VoiceAgentSimulator` | 🟡 | 延迟拆解与打断状态机模拟（无音频编解码） |
-| J8 | 国外 5 大主流框架同题代码对照 | LangGraph/OpenAI/Claude/Pydantic/CrewAI | `frameworks/compare.py` | 📖 | 统一 FinDesk 场景惯用模板与优劣势剖析 |
+| J8 | 国外 5 大主流框架同题代码对照 | LangGraph/OpenAI/Claude/Pydantic/CrewAI | `frameworks/compare.py` | 📖 | 统一 Agent Forge 场景惯用模板与优劣势剖析 |
 | J9 | 国内 4 大企业框架同题对照与选型器 | Dify/Coze/Spring AI Alibaba/Qwen-Agent | `frameworks/compare.py` | ✅ | `recommend_framework()` 程序化决策树 |
 | J10 | 仓库级 `AGENTS.md` 与大厂面试系统设计 | 2026 工程标准 | `AGENTS.md`, `V6` 手册 | ✅ | 30+ 高频真题 + 4 套系统设计图 |
 

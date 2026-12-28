@@ -15,7 +15,7 @@ Every architectural pattern, evaluation metric, and security control in Agent Fo
 
 ## 2. Open Protocols (MCP, A2A, ACP, AG-UI)
 
-| Ref | Specification | Scope in FinDesk | Mapped Lessons |
+| Ref | Specification | Scope in Agent Forge | Mapped Lessons |
 |---|---|---|---|
 | **P-1** | Model Context Protocol (MCP) | Tools / Resources / Prompts primitives, stdio JSON-RPC, Streamable HTTP transport, OAuth 2.1 | `10`, `11`, `V3` |
 | **P-2** | Agent2Agent Protocol (A2A) | Agent Card discovery (`/.well-known/agent.json`), cross-node task delegation and artifact exchange | `V3` |
@@ -24,7 +24,7 @@ Every architectural pattern, evaluation metric, and security control in Agent Fo
 
 ## 3. Retrieval, Security, Evaluation & Observability
 
-| Ref | Source | Scope in FinDesk | Mapped Lessons |
+| Ref | Source | Scope in Agent Forge | Mapped Lessons |
 |---|---|---|---|
 | **S-1** | OWASP Top 10 for LLM Applications (2025) & Agentic AI Threats (ASI01–10) | Prompt injection defense, unbounded consumption budgets, secret redaction, least-privilege tool governance, red-team suite | `04`, `11`, `V4` |
 | **S-2** | Ragas Framework & LLM-as-a-Judge Literature | Faithfulness, Answer Relevancy, Context Precision/Recall, position/verbosity bias calibration | `05`, `14`, `V4` |

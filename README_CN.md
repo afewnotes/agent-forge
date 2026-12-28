@@ -6,7 +6,7 @@ Agent Forge 是一套完全独立、面向工程实践的 AI Agent 教程，按 
 
 仓库包含 27 份中英文自包含讲义（英文版位于 `docs/en/`，中文版位于 `docs/`）、24 个基于 Python 3.11+ 标准库的零依赖可执行实验（覆盖 ReAct、Skills、Plan DAG、Agentic RAG、MCP/A2A、HITL、成本护栏、OWASP 红队与 Ragas 评估），以及单文件离线可用的双语互动网页工作台（`tutorial.html`，按浏览器语言自动切换，顶栏支持一键切换 `EN / 中文`）。
 
-可选生产级参考实现：[FinDesk](https://github.com/afewnotes/findesk)。
+可选生产级参考实现：[Agent Forge](https://github.com/afewnotes/agent_forge)。
 
 `Python 3.11+` · `零外部依赖` · `MIT License` · `Bilingual Offline Workbench (EN / 中文)`
 
@@ -27,7 +27,7 @@ Agent Forge 是一套完全独立、面向工程实践的 AI Agent 教程，按 
 
 ### 2. 运行实验脚本（仅需 Python 3.11+ 标准库）
 
-`labs/` 下的全部实验均已自包含，无需安装第三方包、无需 API Key，也不依赖 `findesk`：
+`labs/` 下的全部实验均已自包含，无需安装第三方包、无需 API Key，也不依赖 `agent_forge`：
 
 ```bash
 # 直接运行任意 Stage / 专题 / v3 实验

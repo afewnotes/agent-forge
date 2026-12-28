@@ -1,6 +1,6 @@
 # Stage 10 · MCP 基础（开发与调用）
 
-> **实验**：`labs/stage10_mcp_basics.py` ｜ **代码**：`findesk/mcp/server.py`、`client.py`、`tools.py`
+> **实验**：`labs/stage10_mcp_basics.py` ｜ **代码**：`agent_forge/mcp/server.py`、`client.py`、`tools.py`
 > **难度**：★★★★☆ ｜ **前置**：`09` ｜ **后续**：`11` MCP 进阶与安全
 
 ---
@@ -62,7 +62,7 @@
 | 原语 | 方法 | 本项目内容 |
 |---|---|---|
 | tools | `tools/list` / `tools/call` | `market_snapshot`、`calendar_events`、`fetch_raw_news`、`glossary_lookup`（4 个，全部只读、虚构数据） |
-| resources | `resources/list` / `resources/read` | `findesk://…` 开头的合规红线等资源 |
+| resources | `resources/list` / `resources/read` | `agent://…` 开头的合规红线等资源 |
 | prompts | `prompts/list` | 可复用的快讯提示模板 |
 
 区分要点：**tools 是动作**（可能改变外部状态，需权限），**resources 是数据**（只读上下文，需标注不可信），**prompts 是模板**（可复用的指令片段）。
@@ -100,7 +100,7 @@ def handle(req: dict) -> dict | None:
 
 ```
 Client → {"method":"initialize","params":{"protocolVersion":"2025-06-18", ...}}
-Server ← {"serverInfo":{"name":"findesk-finance-server","version":"1.0.0"},
+Server ← {"serverInfo":{"name":"agent-forge-server","version":"1.0.0"},
           "protocolVersion":"2025-06-18","capabilities":{...},"instructions":"..."}
 Client → notifications/initialized（单向，不期待响应）
 ```
@@ -126,7 +126,7 @@ sequenceDiagram
     participant S as "server.py 子进程"
     participant R as "ToolRegistry"
     H->>C: "connect()"
-    C->>S: "spawn python3 -m findesk.mcp.server"
+    C->>S: "spawn python3 -m agent_forge.mcp.server"
     C->>S: "initialize"
     S-->>C: "serverInfo / instructions / capabilities"
     C->>S: "notifications/initialized（不期待响应）"
@@ -215,7 +215,7 @@ flowchart LR
         S1["handle(req) 分发"]
         S2["TOOLS / RESOURCES / PROMPTS"]
         S3["白名单校验"]
-        S4["只读演示数据 findesk/data/*.json"]
+        S4["只读演示数据 agent_forge/data/*.json"]
     end
     H1 --> H3
     H3 -. "统一 Tool 接口" .-> H1
@@ -240,7 +240,7 @@ flowchart LR
 |---|---|---|
 | `server.py` | `SERVER_INFO`, `PROTOCOL_VERSION="2025-06-18"`, `TOOLS/RESOURCES/PROMPTS` | Server 元数据与原语 |
 | `server.py::handle` | `(req) -> dict | None` | 方法分发；通知返回 None |
-| `server.py::main` | stdio 读循环 | 独立启动 `python3 -m findesk.mcp.server` |
+| `server.py::main` | stdio 读循环 | 独立启动 `python3 -m agent_forge.mcp.server` |
 | `client.py::MCPClient` | `connect / request / notify / call_tool / read_resource / list_prompts / close` | 客户端 |
 | `client.py::mcp_tools` | `(client, registry) -> list[str]` | 发现并注册 |
 | `app.py::bootstrap` | 组装 MCP + 本地工具 | 主链路 |
@@ -252,17 +252,17 @@ flowchart LR
 
 ```bash
 python3 labs/stage10_mcp_basics.py
-python3 -m findesk.mcp.server          # 独立启动 Server（stdin 等待 JSON-RPC）
-python3 -m findesk --no-mcp --json     # 对照：不启 MCP，只用本地工具
+python3 -m agent_forge.mcp.server          # 独立启动 Server（stdin 等待 JSON-RPC）
+python3 -m agent_forge --no-mcp --json     # 对照：不启 MCP，只用本地工具
 ```
 
-`labs/stage10` 的 6 项 `[PASS]`：握手拿到 `serverInfo.name == "findesk-finance-server"`、工具是运行时发现而非硬编码（4 个）、工具已注册进本地 Registry、`tools/call` 真实返回含 `XAUUSD` 的数据、Server 侧白名单拦截未授权工具（`not bad.ok`）。
+`labs/stage10` 的 6 项 `[PASS]`：握手拿到 `serverInfo.name == "agent-forge-server"`、工具是运行时发现而非硬编码（4 个）、工具已注册进本地 Registry、`tools/call` 真实返回含 `XAUUSD` 的数据、Server 侧白名单拦截未授权工具（`not bad.ok`）。
 
 ## 8. 验收标准
 
 | 检查 | 判据 | 知识点 |
 |---|---|---|
-| 握手 | `info["serverInfo"]["name"] == "findesk-finance-server"` | K4 |
+| 握手 | `info["serverInfo"]["name"] == "agent-forge-server"` | K4 |
 | 发现 | `len(info["tools"]) == 4` | K6 |
 | 注册 | `all(REGISTRY.get(n) for n in names)` | K6 |
 | 调用 | `r.ok and "XAUUSD" in r.as_content()` | K7 |

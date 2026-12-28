@@ -1,6 +1,6 @@
 # Stage 11 · MCP 进阶与安全治理
 
-> **实验**：`labs/stage11_security_mcp_advanced.py` ｜ **代码**：`findesk/security.py`、`guardrails.py`、`mcp/*`
+> **实验**：`labs/stage11_security_mcp_advanced.py` ｜ **代码**：`agent_forge/security.py`、`guardrails.py`、`mcp/*`
 > **难度**：★★★★☆ ｜ **前置**：`10` ｜ **后续**：`12` Workflow 模式
 
 ---
@@ -140,7 +140,7 @@ SecurityPolicy.authorize(role, tool, risk="low", approved=False)
 
 ### 3.9 供应链完整性
 
-`SupplyChainGuard.manifest()` 扫描 `skills/**/*` 与 `findesk/mcp/*.py`，生成 `{相对路径: sha256}`；`verify()` 与基线比对，未审变更返回「拒绝加载」。实验断言「清单覆盖 SKILL.md 与 MCP Server 代码」与「未审变更会被拒绝」。这对应 OWASP LLM03：Skill 与 MCP Server 都是**可执行指令来源**，不能只看依赖版本。
+`SupplyChainGuard.manifest()` 扫描 `skills/**/*` 与 `agent_forge/mcp/*.py`，生成 `{相对路径: sha256}`；`verify()` 与基线比对，未审变更返回「拒绝加载」。实验断言「清单覆盖 SKILL.md 与 MCP Server 代码」与「未审变更会被拒绝」。这对应 OWASP LLM03：Skill 与 MCP Server 都是**可执行指令来源**，不能只看依赖版本。
 
 ### 3.10 防篡改审计链
 
@@ -209,7 +209,7 @@ sequenceDiagram
     C->>S: "notifications/initialized"
     Note over S: "无 id，不响应"
     C->>S: "resources/list"
-    S-->>C: "findesk://… 资源清单"
+    S-->>C: "agent://… 资源清单"
     C->>S: "resources/read"
     S-->>C: "业务红线文本（禁止…）"
     C->>S: "prompts/list"
@@ -276,8 +276,8 @@ flowchart TD
 
 ```bash
 python3 labs/stage11_security_mcp_advanced.py
-python3 -m findesk --json                 # security 字段
-python3 -m findesk --config              # 密钥脱敏显示（与 00 讲联动）
+python3 -m agent_forge --json                 # security 字段
+python3 -m agent_forge --config              # 密钥脱敏显示（与 00 讲联动）
 ```
 
 `labs/stage11` 的 20+ 项 `[PASS]`：握手与工具清单、resources/list/read 返回业务红线、prompts/list、notifications 不破坏协议流、Server 白名单拒绝未知工具、高风险未审批拦截、角色越权拦截、编排层审批后放行、密钥/手机号/邮箱/内部路径识别、脱敏后原文不再出现、三要素同现判 HIGH、路径沙箱、网络白名单、清单覆盖 SKILL.md 与 MCP Server、未审变更被拒、正常链路校验通过、篡改任一记录即被检出、总账含 OWASP 覆盖/授权/脱敏/三要素/沙箱。

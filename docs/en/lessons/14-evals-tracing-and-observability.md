@@ -1,6 +1,6 @@
 # Lesson 14 · Evaluation, Tracing & Observability
 
-> **Lab**: `labs/stage14_evals_observability.py` · **Code**: `findesk/tracing.py`, `findesk/observability.py`, `findesk/evals.py`
+> **Lab**: `labs/stage14_evals_observability.py` · **Code**: `agent_forge/tracing.py`, `agent_forge/observability.py`, `agent_forge/evals.py`
 
 ## Guiding Questions
 
@@ -26,7 +26,7 @@ Every run emits a hierarchical span tree exported to `trace.jsonl` and optionall
 ## Verification
 
 ```bash
-python3 -m findesk --eval
-python3 -m findesk --cost
-python3 -m findesk --export-otel
+python3 -m agent_forge --eval
+python3 -m agent_forge --cost
+python3 -m agent_forge --export-otel
 ```

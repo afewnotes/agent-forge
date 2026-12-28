@@ -1,6 +1,6 @@
 # Topic S2 · LLM Fine-Tuning & Data Flywheel
 
-> **Lab**: `labs/topic_model_adaptation.py` · **Code**: `findesk/evals.py`, `findesk/observability.py`
+> **Lab**: `labs/topic_model_adaptation.py` · **Code**: `agent_forge/evals.py`, `agent_forge/observability.py`
 
 ## Guiding Questions
 

@@ -1,6 +1,6 @@
 # Lesson 03b · Task Decomposition & Plan DAG Orchestration
 
-> **Lab**: `labs/stage03b_planning_orchestration.py` · **Code**: `findesk/planner.py`, `findesk/orchestrator.py`, `findesk/engines/`
+> **Lab**: `labs/stage03b_planning_orchestration.py` · **Code**: `agent_forge/planner.py`, `agent_forge/orchestrator.py`, `agent_forge/engines/`
 
 ## Guiding Questions
 
@@ -26,4 +26,4 @@ flowchart TB
 - **Explicit Context Propagation**: Parallel DAG nodes never mutate shared dicts. LLM observers and tracing spans are stored in `contextvars.ContextVar` and copied explicitly (`copy_context().run(...)`) into worker threads.
 - **Bounded Replanning & Circuit Breaker**: Cap replan attempts and consecutive node failures; trip the circuit breaker cleanly rather than burning budget in retry storms.
 - **Saga Compensation**: When a side-effecting downstream step fails after an earlier write succeeded, run registered compensating actions in reverse order to restore consistency.
-- **Engine Parity**: FinDesk implements both a zero-dependency `Orchestrator` and a `LangGraph StateGraph` adapter (`findesk/engines/langgraph_engine.py`), benchmarkable via `/api/v1/engines/compare`.
+- **Engine Parity**: Agent Forge implements both a zero-dependency `Orchestrator` and a `LangGraph StateGraph` adapter (`agent_forge/engines/langgraph_engine.py`), benchmarkable via `/api/v1/engines/compare`.

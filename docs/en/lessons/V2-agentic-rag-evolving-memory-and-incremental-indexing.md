@@ -1,6 +1,6 @@
 # Advanced V2 · Agentic RAG, Evolving Memory & Incremental Indexing
 
-> **Lab**: `labs/v3_02_agentic_rag_memory.py` · **Code**: `findesk/rag.py`, `findesk/vectorstore.py`, `findesk/memory.py`, `findesk/services/vector_sync_service.py`
+> **Lab**: `labs/v3_02_agentic_rag_memory.py` · **Code**: `agent_forge/rag.py`, `agent_forge/vectorstore.py`, `agent_forge/memory.py`, `agent_forge/services/vector_sync_service.py`
 
 ## Guiding Questions
 

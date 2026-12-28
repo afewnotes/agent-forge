@@ -1,6 +1,6 @@
 # Lesson 12 · Five Workflow Patterns & Agent Criteria
 
-> **Lab**: `labs/stage12_workflow_patterns.py` · **Code**: `findesk/workflows.py`
+> **Lab**: `labs/stage12_workflow_patterns.py` · **Code**: `agent_forge/workflows.py`
 
 ## Guiding Questions
 
@@ -13,7 +13,7 @@
 - **Workflow**: Code owns the control flow. LLM calls and tool invocations follow predefined paths; step count and latency are predictable before execution.
 - **Agent**: The model owns the control flow inside a loop, dynamically choosing which tools to call and when to stop.
 
-Run `python3 -m findesk --workflow-vs-agent` to see the same task executed both ways side by side.
+Run `python3 -m agent_forge --workflow-vs-agent` to see the same task executed both ways side by side.
 
 ## Five Composable Workflow Patterns
 

@@ -1,6 +1,6 @@
 # Lesson 01 · Agent Concepts & Minimal Closed Loop
 
-> **Lab**: `labs/stage01_concepts.py` · **Code**: `findesk/app.py`, `findesk/types.py`, `findesk/loop.py`
+> **Lab**: `labs/stage01_concepts.py` · **Code**: `agent_forge/app.py`, `agent_forge/types.py`, `agent_forge/loop.py`
 
 ## Guiding Questions
 
@@ -24,7 +24,7 @@ flowchart LR
 
 ## Nine Production Harness Elements
 
-| # | Element | Responsibility | FinDesk Module |
+| # | Element | Responsibility | Agent Forge Module |
 |---|---|---|---|
 | 1 | **Model Abstraction** | Provider-agnostic calls, streaming, retries, fallback | `llm.py`, `gateway.py` |
 | 2 | **Context Budget** | Token accounting, truncation, compaction | `context.py`, `compress.py` |

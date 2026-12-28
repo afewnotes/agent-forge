@@ -1,6 +1,6 @@
 # Stage 12 · Workflow 五模式与 Agent 判据（含可运行对照实例）
 
-> **实验**：`labs/stage12_workflow_patterns.py` ｜ **代码**：`findesk/workflows.py`、`loop.py`、`planner.py`
+> **实验**：`labs/stage12_workflow_patterns.py` ｜ **代码**：`agent_forge/workflows.py`、`loop.py`、`planner.py`
 > **难度**：★★★☆☆ ｜ **前置**：`11` ｜ **后续**：`13` 上下文工程
 
 ---
@@ -11,7 +11,7 @@
 2. 为什么官方说「先找最简单方案」？
 3. 同一任务两种实现在步数、工具调用、终止条件、可审计性上差多少？
 4. 五种 Workflow 模式各自适用什么？
-5. FinDesk 为什么选「DAG + 节点内小循环」？
+5. Agent Forge 为什么选「DAG + 节点内小循环」？
 
 ---
 
@@ -24,7 +24,7 @@
 | K3 | **同任务对照实例**（真实跑两遍 + 实测数据） | §3.3 |
 | K4 | 决策树与「何时不该上 Agent」 | §3.4 |
 | K5 | 常见反模式 | §3.5 |
-| K6 | FinDesk 的混合选择 | §3.6 |
+| K6 | Agent Forge 的混合选择 | §3.6 |
 | K7 | 五种 Workflow 模式与 LLM 调用数 | §3.7 |
 | K8 | 控制流归属与成本/可预测性 | §3.8 |
 | K9 | `--compare` 与 `--workflow-vs-agent` 的输出契约 | §6–§7 |
@@ -79,8 +79,8 @@
 命令：
 
 ```bash
-python3 -m findesk --workflow-vs-agent          # 表格 + 实测 + 结论
-python3 -m findesk --workflow-vs-agent --json   # 结构化证据
+python3 -m agent_forge --workflow-vs-agent          # 表格 + 实测 + 结论
+python3 -m agent_forge --workflow-vs-agent --json   # 结构化证据
 ```
 
 任务（两边完全相同）：`生成一条贵金属快讯草稿，附事实依据与风险标记`。
@@ -150,7 +150,7 @@ flowchart TD
 - 用 Agent 做合规判定却无法回放轨迹 = 审计缺口；
 - 把「模型决定分几个子任务」当成默认选项，违背简单优先。
 
-### 3.6 FinDesk 的混合选择
+### 3.6 Agent Forge 的混合选择
 
 官方并不要求二选一。本项目的主链路是 **Workflow 化的 Plan DAG**（步骤可枚举、可审批、可并行、可快照），只在**节点内部**允许 3–8 步的自主小循环（局部事实不足时自行补查工具）。这正是 12-Factor「Micro Agents = 确定性 DAG + 局部小循环」的形态：
 
@@ -286,7 +286,7 @@ flowchart TD
 |---|---|---|
 | `workflows.py::Workflows.compare` | `(task) -> list[PatternResult]` | 五模式对照 |
 | `workflows.py::workflow_vs_agent` | `(task=DEFAULT_CF_TASK) -> dict` | **同任务两遍真跑 + 8 维证据** |
-| `workflows.py::decision_guide` | `() -> dict` | 选择清单 / 反模式 / FinDesk 结论 |
+| `workflows.py::decision_guide` | `() -> dict` | 选择清单 / 反模式 / Agent Forge 结论 |
 | `loop.py::AgentLoop.run` | 见 `08` | Agent 侧实现 |
 | `__main__.py --compare` | 输出五模式表 | CLI |
 | `__main__.py --workflow-vs-agent` | 输出对照表 + 实测 + 结论 | CLI（新增） |
@@ -299,9 +299,9 @@ flowchart TD
 ## 7. 动手实验与实测
 
 ```bash
-python3 -m findesk --workflow-vs-agent
-python3 -m findesk --workflow-vs-agent --json
-python3 -m findesk --compare
+python3 -m agent_forge --workflow-vs-agent
+python3 -m agent_forge --workflow-vs-agent --json
+python3 -m agent_forge --compare
 python3 labs/stage12_workflow_patterns.py
 ```
 

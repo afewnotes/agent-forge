@@ -1,12 +1,12 @@
 # Curriculum Syllabus (L1 → L5)
 
-> **Reference Runtime**: [FinDesk](https://github.com/afewnotes/findesk) · **Curriculum**: 27 Lessons · 24 Runnable Verification Labs · Single-File Interactive Workbench (`tutorial.html`)
+> **Curriculum**: 27 Lessons · 24 Runnable Verification Labs · Single-File Interactive Workbench (`tutorial.html`)
 
-Agent Forge is a five-layer engineering curriculum designed to take backend and full-stack engineers from raw LLM API calls to production multi-agent orchestration, governance, and system design. Every lesson pairs formal architectural principles with a self-contained Python 3.11+ standard-library verification lab (no external packages or API keys required), alongside optional cross-references to the FinDesk production runtime.
+Agent Forge is a five-layer engineering curriculum designed to take backend and full-stack engineers from raw LLM API calls to production multi-agent orchestration, governance, and system design. Every lesson pairs formal architectural principles with a self-contained Python 3.11+ standard-library verification lab (no external packages or API keys required).
 
 ## 1. Five-Layer Progression
 
-| Layer | Focus | Lessons | FinDesk Modules |
+| Layer | Focus | Lessons | Agent Forge Modules |
 |---|---|---|---|
 | **L1 — LLM & Gateway** | Token economics, dual-protocol adapters (OpenAI/Anthropic), caching, compression, streaming, AI gateway | `00`, `01`, `04`, `S1`, `S2`, `S3`, `V1` | `config.py`, `llm.py`, `caching.py`, `compress.py`, `gateway.py`, `streaming.py`, `costing.py` |
 | **L2 — Retrieval & Memory** | Structured outputs, tool contracts (ACI), hybrid BM25 + vector RRF, GraphRAG, Agentic RAG, evolving memory | `06`, `07`, `09`, `V2` | `tools.py`, `structured.py`, `sources.py`, `cleaner.py`, `kb_service.py`, `rag.py`, `kg.py`, `vectorstore.py`, `memory.py` |

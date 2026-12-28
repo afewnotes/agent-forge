@@ -1,6 +1,6 @@
 # Lesson 04 · Cost Control & Model Tiering
 
-> **Lab**: `labs/stage04_cost_control.py` · **Code**: `findesk/costing.py`, `findesk/config.py`, `findesk/gateway.py`
+> **Lab**: `labs/stage04_cost_control.py` · **Code**: `agent_forge/costing.py`, `agent_forge/config.py`, `agent_forge/gateway.py`
 
 ## Guiding Questions
 

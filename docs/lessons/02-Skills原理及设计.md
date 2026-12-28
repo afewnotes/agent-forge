@@ -1,6 +1,6 @@
 # Stage 02 · Skills 原理及设计（三级渐进披露）
 
-> **实验**：`labs/stage02_skills.py` ｜ **代码**：`findesk/skills.py`、`skills/*/SKILL.md`、`skills/*/references/*`
+> **实验**：`labs/stage02_skills.py` ｜ **代码**：`agent_forge/skills.py`、`skills/*/SKILL.md`、`skills/*/references/*`
 > **难度**：★★★★☆ ｜ **前置**：`01` ｜ **后续**：`03a` Subagents
 
 ---
@@ -206,7 +206,7 @@ flowchart TD
         F2["compliance-redline/SKILL.md + references/forbidden.md"]
         F3["market-attribution/SKILL.md"]
     end
-    subgraph REG["findesk/skills.py"]
+    subgraph REG["agent_forge/skills.py"]
         R1["_parse_frontmatter / _discover"]
         R2["SkillRegistry: digest / match / load_full / load_reference"]
         R3["audit() + threading.Lock"]
@@ -262,8 +262,8 @@ flowchart TD
 
 ```bash
 python3 labs/stage02_skills.py
-python3 -m findesk --json          # 看 skills_audit 字段
-python3 -m findesk --dashboard     # 面板里的 Skills 证据
+python3 -m agent_forge --json          # 看 skills_audit 字段
+python3 -m agent_forge --dashboard     # 面板里的 Skills 证据
 ```
 
 | 观察点 | 预期 |
@@ -307,11 +307,11 @@ python3 -m findesk --dashboard     # 面板里的 Skills 证据
 
 ## 10.5 工程扩展：Skill 全生命周期管理与 BM25 自动加载
 
-针对“Skill 从 3 个扩到数十个时如何动态治理与按需召回”，`findesk/skills.py` 在 `SkillRegistry` 之上扩展了 `SkillManager`：
+针对“Skill 从 3 个扩到数十个时如何动态治理与按需召回”，`agent_forge/skills.py` 在 `SkillRegistry` 之上扩展了 `SkillManager`：
 
 - **全生命周期管理**：支持运行时动态 `install()`、`uninstall()`、`enable()` / `disable()` 与 `reload()` 热重载，所有启停状态即时生效。
 - **BM25 自动匹配与渐进加载**：`auto_match(task, top_k)` 与 `auto_load(task, top_k, deep=False)` 基于任务文本的 BM25 相关性排序，仅将 Top-K 命中 Skill 注入 L2 正文（或按 `deep=True` 展开 L3 参考资料），避免系统提示词随技能数量线性膨胀。
-- **验收入口**：`python3 -m findesk --skill-manager`、`GET /api/v1/capabilities/skills`、`POST /api/v1/capabilities/skills/auto-load`。
+- **验收入口**：`python3 -m agent_forge --skill-manager`、`GET /api/v1/capabilities/skills`、`POST /api/v1/capabilities/skills/auto-load`。
 
 ---
 

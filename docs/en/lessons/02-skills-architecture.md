@@ -1,6 +1,6 @@
 # Lesson 02 · Skills Architecture & Progressive Disclosure
 
-> **Lab**: `labs/stage02_skills.py` · **Code**: `findesk/skills.py`, `skills/*/SKILL.md`
+> **Lab**: `labs/stage02_skills.py` · **Code**: `agent_forge/skills.py`, `skills/*/SKILL.md`
 
 ## Guiding Questions
 
@@ -31,6 +31,6 @@ flowchart LR
 ## Verification
 
 ```bash
-python3 -m findesk --skill-manager
+python3 -m agent_forge --skill-manager
 python3 labs/stage02_skills.py
 ```

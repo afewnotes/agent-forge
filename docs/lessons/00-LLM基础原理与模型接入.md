@@ -1,6 +1,6 @@
 # 预备课 00 · LLM 基础原理与模型接入（OpenAI / Anthropic）
 
-> **实验**：`labs/stage01_concepts.py` ｜ **代码**：`findesk/config.py`、`findesk/llm.py`、`findesk/types.py`
+> **实验**：`labs/stage01_concepts.py` ｜ **代码**：`agent_forge/config.py`、`agent_forge/llm.py`、`agent_forge/types.py`
 > **难度**：★★☆☆☆ ｜ **前置**：无 ｜ **后续**：`01` 概念与最小闭环
 
 ---
@@ -118,7 +118,7 @@ def estimate_tokens(text: str) -> int:
 ```
 
 - **窗口是共享预算**：`输入 token + 输出 token ≤ 上下文窗口`。因此「把 10 轮工具结果全塞进去」会挤压留给答案的空间，甚至直接超限。
-- 项目把预算显式配置化：`CFG.context_budget_tokens = 3000`（`FINDESK_CTX_BUDGET` 可改），`CFG.tool_result_max_chars = 800` 用于截断工具结果——这是 `13` 讲的前置。
+- 项目把预算显式配置化：`CFG.context_budget_tokens = 3000`（`AGENT_FORGE_CTX_BUDGET` 可改），`CFG.tool_result_max_chars = 800` 用于截断工具结果——这是 `13` 讲的前置。
 
 ### 3.4 训练三阶段：能力从哪来
 
@@ -139,7 +139,7 @@ def estimate_tokens(text: str) -> int:
 | `max_tokens` | 本次生成上限 | **Anthropic Messages API 必填**；也是成本护栏第一道闸 |
 | `stop` / `stop_reason` | 结束条件 | Anthropic 响应里 `stop_reason=tool_use` 表示模型要求调工具 |
 
-本项目离线 Mock 不做采样（确定性剧本），因此不暴露这些参数；真实端点接入后由 `FINDESK_*` 变量按需扩展。
+本项目离线 Mock 不做采样（确定性剧本），因此不暴露这些参数；真实端点接入后由 `AGENT_FORGE_*` 变量按需扩展。
 
 ### 3.6 幻觉：为什么必须 RAG + 引用 + 护栏
 
@@ -204,27 +204,27 @@ def estimate_tokens(text: str) -> int:
 
 > **【R-6｜Anthropic「OpenAI SDK 兼容性」官方文档】** 官方提供兼容层：把 `base_url` 改成 `https://api.anthropic.com/v1/`、把 `api_key` 换成 Claude Console 的 Key、把模型名换成 Claude 模型，即可用 OpenAI SDK 调用；但官方明确说明该层「主要用于测试与能力对比，不是长期生产方案」，且**函数调用的 `strict` 参数会被忽略**，PDF、citations、thinking、prompt caching 等完整能力需走原生 Claude API。**本项目因此选择原生 Messages API 适配，而不是把 Anthropic 伪装成 OpenAI 兼容端点。**
 
-### 3.10 API Key 配置表（`python3 -m findesk --config` 显示的内容）
+### 3.10 API Key 配置表（`python3 -m agent_forge --config` 显示的内容）
 
 | 目的 | 环境变量 | 默认值 | 说明 |
 |---|---|---|---|
-| 选后端 | `FINDESK_LLM` | `mock` | `mock` / `openai` / `anthropic` |
+| 选后端 | `AGENT_FORGE_LLM` | `mock` | `mock` / `openai` / `anthropic` |
 | OpenAI Key | `OPENAI_API_KEY` | 空 | 也可用于任意 OpenAI 兼容网关 |
-| OpenAI 端点 | `FINDESK_BASE_URL` | `https://api.openai.com/v1` | 别名 `FINDESK_OPENAI_BASE_URL` |
-| OpenAI 模型 | `FINDESK_MODEL` | `gpt-4o-mini` | 按账号可用模型调整 |
+| OpenAI 端点 | `AGENT_FORGE_BASE_URL` | `https://api.openai.com/v1` | 别名 `AGENT_FORGE_OPENAI_BASE_URL` |
+| OpenAI 模型 | `AGENT_FORGE_MODEL` | `gpt-4o-mini` | 按账号可用模型调整 |
 | Anthropic Key | `ANTHROPIC_API_KEY` | 空 | `sk-ant-…` 形态 |
-| Anthropic 端点 | `FINDESK_ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | 代码自动拼 `/v1/messages` |
-| Anthropic 模型 | `FINDESK_ANTHROPIC_MODEL` | `claude-sonnet-4-5-20250929` | 模型名会更新，以环境变量为准 |
-| Anthropic 生成上限 | `FINDESK_ANTHROPIC_MAX_TOKENS` | `2048` | Messages API 必填字段 |
+| Anthropic 端点 | `AGENT_FORGE_ANTHROPIC_BASE_URL` | `https://api.anthropic.com` | 代码自动拼 `/v1/messages` |
+| Anthropic 模型 | `AGENT_FORGE_ANTHROPIC_MODEL` | `claude-sonnet-4-5-20250929` | 模型名会更新，以环境变量为准 |
+| Anthropic 生成上限 | `AGENT_FORGE_ANTHROPIC_MAX_TOKENS` | `2048` | Messages API 必填字段 |
 | 协议版本 | 代码固定 | `2023-06-01` | `CFG.anthropic_version` |
-| 演示单价 | `FINDESK_PRICE_IN` / `FINDESK_PRICE_OUT` | 0.0015 / 0.006 | 每 1k token，非报价 |
+| 演示单价 | `AGENT_FORGE_PRICE_IN` / `AGENT_FORGE_PRICE_OUT` | 0.0015 / 0.006 | 每 1k token，非报价 |
 
 三条切换命令（Git Bash / PowerShell 环境变量写法不同，Windows PowerShell 用 `$env:NAME="…";` 前缀）：
 
 ```bash
-python3 -m findesk --config                                   # 脱敏查看当前配置（默认 mock）
-FINDESK_LLM=openai    OPENAI_API_KEY=sk-...    python3 -m findesk --json
-FINDESK_LLM=anthropic ANTHROPIC_API_KEY=sk-ant-... python3 -m findesk --json
+python3 -m agent_forge --config                                   # 脱敏查看当前配置（默认 mock）
+AGENT_FORGE_LLM=openai    OPENAI_API_KEY=sk-...    python3 -m agent_forge --json
+AGENT_FORGE_LLM=anthropic ANTHROPIC_API_KEY=sk-ant-... python3 -m agent_forge --json
 ```
 
 **`--config` 输出的内容**：当前 backend / 协议 / base_url / model / 鉴权头名 / Key 环境变量名 / **脱敏预览** / 两家 `configured` 状态 / 路由说明 / 成本口径 / 三条切换示例 / 安全约定。`--config --json` 输出同一份结构化数据。
@@ -303,7 +303,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    A["读取 FINDESK_LLM"] --> B{"取值 ?"}
+    A["读取 AGENT_FORGE_LLM"] --> B{"取值 ?"}
     B -- "mock / 空" --> C["离线 Mock，无需 Key"]
     B -- "openai" --> D{"OPENAI_API_KEY 存在 ?"}
     B -- "anthropic" --> E{"ANTHROPIC_API_KEY 存在 ?"}
@@ -325,7 +325,7 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph CFG["配置层 config.py"]
-        C1["FINDESK_LLM / 两家 KEY / BASE_URL / MODEL"]
+        C1["AGENT_FORGE_LLM / 两家 KEY / BASE_URL / MODEL"]
         C2["describe() / mask_secret() / real_llm_enabled()"]
     end
     subgraph ROUTE["路由层 llm.py"]
@@ -409,14 +409,14 @@ flush_results()   # 把连续 tool_result 合并成一条 user 消息
 
 | 命令 | 观察什么 | 对应知识点 |
 |---|---|---|
-| `python3 -m findesk --config` | 两家端点、`configured=false`、脱敏预览、三条切换示例 | K12, K14 |
-| `python3 -m findesk --config --json` | 结构化字段；确认输出里没有明文 Key | K12, K14 |
-| `FINDESK_LLM=anthropic ANTHROPIC_API_KEY=sk-ant-demo... python3 -m findesk --config` | `active.protocol=Messages API /v1/messages`、`auth_header=x-api-key`、状态「外部模型已启用」 | K10, K12 |
+| `python3 -m agent_forge --config` | 两家端点、`configured=false`、脱敏预览、三条切换示例 | K12, K14 |
+| `python3 -m agent_forge --config --json` | 结构化字段；确认输出里没有明文 Key | K12, K14 |
+| `AGENT_FORGE_LLM=anthropic ANTHROPIC_API_KEY=sk-ant-demo... python3 -m agent_forge --config` | `active.protocol=Messages API /v1/messages`、`auth_header=x-api-key`、状态「外部模型已启用」 | K10, K12 |
 | `python3 labs/stage01_concepts.py` | 消息含 system/user、`tokens_in/out>0`、`cost_usd` 与公式一致 | K3, K7, K8 |
 | `python3 -m unittest tests.test_model_and_controlflow -v` | 协议头、system 顶层、input_schema、tool_result 合并、响应解析、脱敏共 13 项 | K9–K14 |
-| `python3 -m findesk --workflow-vs-agent` | 外部循环如何由 harness 提供（预告 `08`/`12`） | K1 |
+| `python3 -m agent_forge --workflow-vs-agent` | 外部循环如何由 harness 提供（预告 `08`/`12`） | K1 |
 
-**预期**：无任何 Key 时 `--config` 仍能完整输出且 `status=离线 Mock`；`py_compile` 与全量单测（v2.3 为 66 项）通过；主链路 `python3 -m findesk --json` 不因缺 Key 报错。
+**预期**：无任何 Key 时 `--config` 仍能完整输出且 `status=离线 Mock`；`py_compile` 与全量单测（v2.3 为 66 项）通过；主链路 `python3 -m agent_forge --json` 不因缺 Key 报错。
 
 ---
 

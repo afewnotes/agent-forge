@@ -1,6 +1,6 @@
 # Stage 03a · Subagents：角色分工与上下文隔离
 
-> **实验**：`labs/stage03a_subagents.py` ｜ **代码**：`findesk/agents.py`、`context.py`、`skills.py`、`tracing.py`
+> **实验**：`labs/stage03a_subagents.py` ｜ **代码**：`agent_forge/agents.py`、`context.py`、`skills.py`、`tracing.py`
 > **难度**：★★★★☆ ｜ **前置**：`02` ｜ **后续**：`03b` 任务拆解与 DAG 编排
 
 ---
@@ -256,7 +256,7 @@ flowchart TD
 
 ```bash
 python3 labs/stage03a_subagents.py
-python3 -m findesk --json      # 看 trace 中多个 actor 与 plan.layers
+python3 -m agent_forge --json      # 看 trace 中多个 actor 与 plan.layers
 ```
 
 | 观察点 | 预期 |
@@ -299,13 +299,13 @@ python3 -m findesk --json      # 看 trace 中多个 actor 与 plan.layers
 
 ## 10.5 工程扩展：动态 Handoff 移交、Actor-Critic 反思闭环与多角色辩论投票
 
-除“管理者 + Plan DAG”编排模式外，FinDesk 在多 Agent 协作层补齐了三种常见生产模式：
+除“管理者 + Plan DAG”编排模式外，Agent Forge 在多 Agent 协作层补齐了三种常见生产模式：
 
 | 协作模式 | 代码落点 | 机制与适用场景 | CLI / API |
 |---|---|---|---|
-| **动态控制权移交（Handoff）** | `findesk/handoff.py::HandoffRuntime` | 沿 `triage -> researcher -> compliance -> editor` 动态移交控制权，支持 `input_filter` 上下文裁剪、钩子拦截与 `cycle_guard` 防环保护 | `python3 -m findesk --handoff`<br/>`POST /api/v1/capabilities/handoff/run` |
-| **Actor-Critic 反思修正闭环** | `findesk/reflection.py::ReflectionLoop`, `FinancialNewsCritic` | `生成 -> 合规/质量审校 -> 自动改写` 多轮收敛：自动拦截违禁荐股/保本表述、补齐事实/推论隔离与「非投资建议」声明，达标提前终止 | `python3 -m findesk --reflection`<br/>`POST /api/v1/capabilities/reflection/run` |
-| **多角色辩论与加权投票共识** | `findesk/reflection.py::MultiAgentDebate` | 机会派/风险派/宏观派/合规审查官 4 视角多轮立论反驳，输出加权计票、共识度、少数派异议留存，并赋予合规审查官 **Compliance Veto 一票否决权** | `python3 -m findesk --debate`<br/>`POST /api/v1/capabilities/debate/run` |
+| **动态控制权移交（Handoff）** | `agent_forge/handoff.py::HandoffRuntime` | 沿 `triage -> researcher -> compliance -> editor` 动态移交控制权，支持 `input_filter` 上下文裁剪、钩子拦截与 `cycle_guard` 防环保护 | `python3 -m agent_forge --handoff`<br/>`POST /api/v1/capabilities/handoff/run` |
+| **Actor-Critic 反思修正闭环** | `agent_forge/reflection.py::ReflectionLoop`, `FinancialNewsCritic` | `生成 -> 合规/质量审校 -> 自动改写` 多轮收敛：自动拦截违禁荐股/保本表述、补齐事实/推论隔离与「非投资建议」声明，达标提前终止 | `python3 -m agent_forge --reflection`<br/>`POST /api/v1/capabilities/reflection/run` |
+| **多角色辩论与加权投票共识** | `agent_forge/reflection.py::MultiAgentDebate` | 机会派/风险派/宏观派/合规审查官 4 视角多轮立论反驳，输出加权计票、共识度、少数派异议留存，并赋予合规审查官 **Compliance Veto 一票否决权** | `python3 -m agent_forge --debate`<br/>`POST /api/v1/capabilities/debate/run` |
 
 ---
 

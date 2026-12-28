@@ -1,7 +1,7 @@
 # V1 · AI 网关、AG-UI 流式传输、代码沙箱与结构化输出（M0–M1）
 
 > **模块归属**：模块一（L02–L03）& 模块二（L06） ｜ **架构里程碑**：M0–M1（可控模型网关与安全执行内核）
-> **核心代码**：`findesk/gateway.py`、`findesk/streaming.py`、`findesk/sandbox.py`、`findesk/structured.py`、`findesk/web.py`
+> **核心代码**：`agent_forge/gateway.py`、`agent_forge/streaming.py`、`agent_forge/sandbox.py`、`agent_forge/structured.py`、`agent_forge/web.py`
 > **实验脚本**：`labs/v3_01_gateway_streaming_sandbox.py` ｜ **CLI**：`--gateway` / `--stream` / `--sandbox` / `--structured`
 
 ---
@@ -120,21 +120,21 @@ flowchart TB
 
 ## 6. 真实代码落点
 
-- `findesk/gateway.py`：`TokenBucketLimiter`、`TenantQuota`、`ModelRouter`、`AIGateway.invoke()`、`demo_gateway_report()`
-- `findesk/streaming.py`：`AGUIEvent`、`format_sse()`、`stream_scenario()`、`measure_stream_metrics()`
-- `findesk/sandbox.py`：`ASTSafetyChecker.check()`、`CodeSandbox.run()`、`demo_sandbox_report()`
-- `findesk/structured.py`：`SchemaSpec.validate()`、`extract_json()`、`StructuredOutputRunner.run_with_repair()`
-- `findesk/web.py`：`GET /api/health`、`GET /api/stream`
+- `agent_forge/gateway.py`：`TokenBucketLimiter`、`TenantQuota`、`ModelRouter`、`AIGateway.invoke()`、`demo_gateway_report()`
+- `agent_forge/streaming.py`：`AGUIEvent`、`format_sse()`、`stream_scenario()`、`measure_stream_metrics()`
+- `agent_forge/sandbox.py`：`ASTSafetyChecker.check()`、`CodeSandbox.run()`、`demo_sandbox_report()`
+- `agent_forge/structured.py`：`SchemaSpec.validate()`、`extract_json()`、`StructuredOutputRunner.run_with_repair()`
+- `agent_forge/web.py`：`GET /api/health`、`GET /api/stream`
 
 ---
 
 ## 7. 动手实验与验收
 
 ```powershell
-python3 -m findesk --gateway --json
-python3 -m findesk --stream --json
-python3 -m findesk --sandbox --json
-python3 -m findesk --structured --json
+python3 -m agent_forge --gateway --json
+python3 -m agent_forge --stream --json
+python3 -m agent_forge --sandbox --json
+python3 -m agent_forge --structured --json
 python3 labs/v3_01_gateway_streaming_sandbox.py
 python3 -W error::ResourceWarning -m unittest tests.test_v3_runtime -v
 ```

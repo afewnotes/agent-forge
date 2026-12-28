@@ -1,6 +1,6 @@
 # 专题 S3 · Few-shot 与 CoT 推理策略（含五种策略对照实例）
 
-> **实验**：`labs/topic_model_adaptation.py` ④ ｜ **代码**：`findesk/reasoning.py`
+> **实验**：`labs/topic_model_adaptation.py` ④ ｜ **代码**：`agent_forge/reasoning.py`
 > **难度**：★★★☆☆ ｜ **前置**：`05`（提示词质量）、`S1`（完整 token 口径与缓存）、`14`（评估） ｜ **后续**：`S2` 微调
 > **诚实声明**：输出由离线 Mock 按策略预设，用来讲清评估与成本口径，**不是真实模型质量对比**。
 
@@ -160,7 +160,7 @@ winner  = RISK:LOW, agreement = 2/3 ≈ 0.6667
 | `few_shot_cot` | 1.0 | 341 | 62 | 403 | $0.000883 |
 | `self_consistency` | 1.0 | 1023 | 177 | **1200** | **$0.002596** |
 
-> 表格口径：输入 / 输出两列都是**已按采样次数 N 计入后的总量**。`self_consistency` N=3，故 341×3 = 1023 输入、59×3 = 177 输出，合计 1200；其余策略 N=1。`python3 -m findesk --reasoning` 与 `--reasoning --json` 用同一口径（`total_input_tokens` / `total_output_tokens`），不会出现「列里是单次值、总计却是 N 倍」的漏算。
+> 表格口径：输入 / 输出两列都是**已按采样次数 N 计入后的总量**。`self_consistency` N=3，故 341×3 = 1023 输入、59×3 = 177 输出，合计 1200；其余策略 N=1。`python3 -m agent_forge --reasoning` 与 `--reasoning --json` 用同一口径（`total_input_tokens` / `total_output_tokens`），不会出现「列里是单次值、总计却是 N 倍」的漏算。
 
 - `zero_shot` 因缺「风险标记」被扣分（分数组合见 `04` / `14` 的同一套断言）；
 - 「最便宜」必须先说清口径：`few_shot` 用 2 条示例把格式修好，按**估算美元成本**是达标策略里最低的（$0.000651）；按**总 token** 则是 `cot` 最小（275 < 296）。差别来自输出单价高于输入单价 —— `cot` 输出 57 token、`few_shot` 只输出 46 token，所以 `cot` 总 token 更少但花钱略多（$0.000669）。**这两个口径不能混着说**；
@@ -274,8 +274,8 @@ flowchart TB
 
 ```bash
 python3 labs/topic_model_adaptation.py          # 后半部分（推理策略）11 项 [PASS]
-python3 -m findesk --reasoning                  # 五策略表格 + 缓存联动 + 投票
-python3 -m findesk --reasoning --json           # 结构化报告
+python3 -m agent_forge --reasoning                  # 五策略表格 + 缓存联动 + 投票
+python3 -m agent_forge --reasoning --json           # 结构化报告
 python3 -m unittest tests.test_finetune_reasoning -v
 ```
 

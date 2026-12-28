@@ -1,6 +1,6 @@
 # Lesson 03a · Subagents & Context Isolation
 
-> **Lab**: `labs/stage03a_subagents.py` · **Code**: `findesk/agents.py`, `findesk/types.py`
+> **Lab**: `labs/stage03a_subagents.py` · **Code**: `agent_forge/agents.py`, `agent_forge/types.py`
 
 ## Guiding Questions
 
@@ -21,7 +21,7 @@ flowchart LR
 
 ## Typed `AgentPacket` Contract
 
-Passing free-form prose between agents causes compounding hallucinations ("telephone game" drift). FinDesk enforces typed packets:
+Passing free-form prose between agents causes compounding hallucinations ("telephone game" drift). Agent Forge enforces typed packets:
 
 - **`ResearchBundle`**: Normalized source items, URLs, timestamps, verbatim excerpts (`facts` only).
 - **`AnalysisBrief`**: Explicitly partitioned into `facts[]` (with source citations) and `inferences[]` (analytical judgments).
@@ -30,4 +30,4 @@ Passing free-form prose between agents causes compounding hallucinations ("telep
 
 ## When NOT to Split into Subagents
 
-Avoid multi-agent overhead when the task is a single-step lookup, requires tight shared scratchpad state across turns, or when latency budgets cannot absorb multiple sequential LLM handoffs. Run `python3 -m findesk --single-vs-multi` to benchmark the exact turn, token, and parallelism trade-off.
+Avoid multi-agent overhead when the task is a single-step lookup, requires tight shared scratchpad state across turns, or when latency budgets cannot absorb multiple sequential LLM handoffs. Run `python3 -m agent_forge --single-vs-multi` to benchmark the exact turn, token, and parallelism trade-off.

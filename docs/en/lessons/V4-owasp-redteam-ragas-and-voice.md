@@ -1,6 +1,6 @@
 # Advanced V4 · OWASP Red-Teaming, Ragas & Multimodal Voice
 
-> **Lab**: `labs/v3_04_redteam_eval_frameworks.py` · **Code**: `findesk/redteam.py`, `findesk/evals.py`, `findesk/multimodal.py`
+> **Lab**: `labs/v3_04_redteam_eval_frameworks.py` · **Code**: `agent_forge/redteam.py`, `agent_forge/evals.py`, `agent_forge/multimodal.py`
 
 ## Guiding Questions
 

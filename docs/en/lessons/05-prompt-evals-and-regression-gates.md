@@ -1,6 +1,6 @@
 # Lesson 05 · Prompt Evaluation & Regression Gates
 
-> **Lab**: `labs/stage05_prompt_quality.py` · **Code**: `findesk/prompting.py`, `findesk/evals.py`
+> **Lab**: `labs/stage05_prompt_quality.py` · **Code**: `agent_forge/prompting.py`, `agent_forge/evals.py`
 
 ## Guiding Questions
 
@@ -26,4 +26,4 @@ flowchart LR
 - **Immutable Prompt Versioning**: Every prompt template carries a version ID and content checksum; traces record the exact prompt checksum used for every run so regressions are reproducible.
 - **Deterministic Static Lint**: Catch structural defects before spending a single LLM token—missing required output sections (`Facts`, `Risk Disclosures`), unclosed template variables, or conflicting instructions.
 - **Golden Test Suite**: Maintain a curated set of representative + adversarial inputs with deterministic assertions (JSON schema validity, citation presence, refusal on policy violations).
-- **CI Integration**: Run `python3 -m findesk --prompt-eval` in pull requests to block unverified prompt edits.
+- **CI Integration**: Run `python3 -m agent_forge --prompt-eval` in pull requests to block unverified prompt edits.

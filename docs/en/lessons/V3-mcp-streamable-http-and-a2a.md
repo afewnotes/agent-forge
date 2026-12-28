@@ -1,6 +1,6 @@
 # Advanced V3 · MCP Streamable HTTP & A2A Protocol
 
-> **Lab**: `labs/v3_03_mcp_http_a2a.py` · **Code**: `findesk/mcp/http_server.py`, `findesk/a2a.py`, `findesk/acp.py`
+> **Lab**: `labs/v3_03_mcp_http_a2a.py` · **Code**: `agent_forge/mcp/http_server.py`, `agent_forge/a2a.py`, `agent_forge/acp.py`
 
 ## Guiding Questions
 

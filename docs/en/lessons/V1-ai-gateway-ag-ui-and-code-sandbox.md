@@ -1,6 +1,6 @@
 # Advanced V1 · AI Gateway, AG-UI Streaming & Code Sandbox
 
-> **Lab**: `labs/v3_01_gateway_streaming_sandbox.py` · **Code**: `findesk/gateway.py`, `findesk/streaming.py`, `findesk/sandbox.py`, `findesk/structured.py`
+> **Lab**: `labs/v3_01_gateway_streaming_sandbox.py` · **Code**: `agent_forge/gateway.py`, `agent_forge/streaming.py`, `agent_forge/sandbox.py`, `agent_forge/structured.py`
 
 ## Guiding Questions
 
@@ -26,7 +26,7 @@ flowchart LR
 
 ## Defense-in-Depth Code Sandbox
 
-Executing model-generated code requires layered containment (`findesk/sandbox.py`):
+Executing model-generated code requires layered containment (`agent_forge/sandbox.py`):
 1. **Static AST Validation**: Reject disallowed imports (`os`, `subprocess`, `socket`, `ctypes`), dunder attribute traversal (`__subclasses__`, `__globals__`), and `eval`/`exec`.
 2. **Process Isolation (`python3 -I`)**: Run in isolated mode (ignores `PYTHONPATH` and user site-packages) inside a temporary directory with strict wall-clock timeouts and stripped environment variables (no API keys).
 3. **Production Escalation**: For untrusted multi-tenant code execution, move to microVMs or gVisor/Firecracker sandboxes (e.g., E2B, Modal).

@@ -1,7 +1,7 @@
 # V2 · Agentic RAG 自纠错、增量索引与可演化记忆（M2）
 
 > **模块归属**：模块三（L07–L10 进阶） ｜ **架构里程碑**：M2（企业级数据与认知记忆中枢）
-> **核心代码**：`findesk/rag.py`、`findesk/memory.py`
+> **核心代码**：`agent_forge/rag.py`、`agent_forge/memory.py`
 > **实验脚本**：`labs/v3_02_agentic_rag_memory.py` ｜ **CLI**：`--agentic-rag` / `--memory-evolve`
 
 ---
@@ -97,16 +97,16 @@ flowchart LR
 
 ## 6. 真实代码落点
 
-- `findesk/rag.py`：`CrossEncoderReranker`、`IncrementalIndexer`、`AgenticRAG`、`demo_agentic_rag_report()`
-- `findesk/memory.py`：`EvolvingMemory.upsert_fact()`、`get_active_facts()`、`fact_history()`、`prune_expired()`、`record_lesson()`、`recall_lessons()`
+- `agent_forge/rag.py`：`CrossEncoderReranker`、`IncrementalIndexer`、`AgenticRAG`、`demo_agentic_rag_report()`
+- `agent_forge/memory.py`：`EvolvingMemory.upsert_fact()`、`get_active_facts()`、`fact_history()`、`prune_expired()`、`record_lesson()`、`recall_lessons()`
 
 ---
 
 ## 7. 动手实验与验收
 
 ```powershell
-python3 -m findesk --agentic-rag --json
-python3 -m findesk --memory-evolve --json
+python3 -m agent_forge --agentic-rag --json
+python3 -m agent_forge --memory-evolve --json
 python3 labs/v3_02_agentic_rag_memory.py
 python3 -W error::ResourceWarning -m unittest tests.test_v3_protocols_rag -v
 ```

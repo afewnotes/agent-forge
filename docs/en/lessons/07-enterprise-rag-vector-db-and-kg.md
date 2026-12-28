@@ -1,6 +1,6 @@
 # Lesson 07 · Enterprise RAG, Vector Stores & Knowledge Graphs
 
-> **Lab**: `labs/stage07_rag_knowledge.py` · **Code**: `findesk/kb_service.py`, `findesk/rag.py`, `findesk/vectorstore.py`, `findesk/kg.py`
+> **Lab**: `labs/stage07_rag_knowledge.py` · **Code**: `agent_forge/kb_service.py`, `agent_forge/rag.py`, `agent_forge/vectorstore.py`, `agent_forge/kg.py`
 
 ## Guiding Questions
 

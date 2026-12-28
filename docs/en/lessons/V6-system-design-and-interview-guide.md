@@ -10,7 +10,7 @@
 
 ## Four Canonical Whiteboard Architectures
 
-1. **Enterprise Research & Multi-Channel Publishing Platform (FinDesk Blueprint)**:
+1. **Enterprise Research & Multi-Channel Publishing Platform (Agent Forge Blueprint)**:
    - Ingestion (RSS/REST + DOM cleaner) → Hybrid RAG (BM25 + Qdrant RRF) → Plan DAG (`Collector → Analyst → Writer → Reviewer`) with typed `AgentPacket` → Two-stage persistent HITL `ApprovalGate` → Idempotent REST publisher with backoff retry.
 2. **Multi-Tenant AI Gateway & Cost Governance Plane**:
    - Token-bucket rate limiter → Per-tenant USD/RPM quotas → Effort-based routing (`strong`/`balanced`/`fast`) → Prefix/exact/semantic cache → Primary/fallback failover → OTLP/Langfuse span attribution.

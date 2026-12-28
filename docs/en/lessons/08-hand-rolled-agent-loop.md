@@ -1,6 +1,6 @@
 # Lesson 08 · Hand-Rolled ReAct Agent Loop
 
-> **Lab**: `labs/stage08_agent_loop.py` · **Code**: `findesk/loop.py`
+> **Lab**: `labs/stage08_agent_loop.py` · **Code**: `agent_forge/loop.py`
 
 ## Guiding Questions
 

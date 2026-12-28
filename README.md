@@ -6,7 +6,6 @@ Agent Forge is a standalone, hands-on AI Agent engineering curriculum organized 
 
 It includes 27 technical lessons (available in both **English** under `docs/en/` and **Chinese** under `docs/`), 24 self-contained Python 3.11+ standard-library verification labs (covering ReAct, Skills, Plan DAG, Agentic RAG, MCP/A2A, HITL, cost guardrails, OWASP red-teaming, and Ragas evaluation), and a single-file offline bilingual interactive workbench (`tutorial.html`, auto-detecting browser language with an instant `EN / 中文` toggle).
 
-Optional production reference platform: [FinDesk](https://github.com/afewnotes/findesk).
 
 `Python 3.11+` · `Zero External Dependencies` · `MIT License` · `Bilingual Offline Workbench (EN / 中文)`
 

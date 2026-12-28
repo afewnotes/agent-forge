@@ -1,6 +1,6 @@
 # 专题 S1 · 大模型缓存、Token 节省与上下文压缩
 
-> **实验**：`labs/topic_cache_tokens.py` ｜ **代码**：`findesk/caching.py`、`compress.py`、`llm.py`、`app.py`、`__main__.py`
+> **实验**：`labs/topic_cache_tokens.py` ｜ **代码**：`agent_forge/caching.py`、`compress.py`、`llm.py`、`app.py`、`__main__.py`
 > **难度**：★★★★☆ ｜ **前置**：`00`（token / 成本）、`04`（成本归属）、`13`（上下文工程） ｜ **后续**：`S2` 微调、`S3` 提示策略
 
 ---
@@ -275,7 +275,7 @@ flowchart TB
 | `compress.py::ContextCompressor.compress` | `(messages, budget, *, notes_path, preserve_facts, drop_facts) -> dict` | 五级压缩 + 报告 |
 | `compress.py::key_facts / levels` | — | 关键事实抽取、五级说明 |
 | `llm.py::set_cache_observer / _observe` | — | 零侵入观测钩子 |
-| `app.py::FinDeskApp.cache_report` | `RunReport.cache`, `cost["prompt_cache"]` | 主链路接入 |
+| `app.py::AgentApp.cache_report` | `RunReport.cache`, `cost["prompt_cache"]` | 主链路接入 |
 | `__main__.py --cache / --compress` | — | CLI 两个演示入口 |
 
 ---
@@ -284,10 +284,10 @@ flowchart TB
 
 ```bash
 python3 labs/topic_cache_tokens.py          # 23 项 [PASS]
-python3 -m findesk --cache                  # 逐次命中 / 四层缓存 / 节省策略
-python3 -m findesk --cache --json           # 结构化报告（含排布 A/B）
-python3 -m findesk --compress               # 压缩比 / 逐级 token / 接地检查
-python3 -m findesk --json                   # 主链路报告里的 cache 字段
+python3 -m agent_forge --cache                  # 逐次命中 / 四层缓存 / 节省策略
+python3 -m agent_forge --cache --json           # 结构化报告（含排布 A/B）
+python3 -m agent_forge --compress               # 压缩比 / 逐级 token / 接地检查
+python3 -m agent_forge --json                   # 主链路报告里的 cache 字段
 python3 -m unittest tests.test_cache_and_compression -v    # 17 项 OK
 ```
 
@@ -350,12 +350,12 @@ python3 -m unittest tests.test_cache_and_compression -v    # 17 项 OK
 
 ## 10.5 工程扩展：L1/L2 语义响应缓存与水位驱动自动压缩
 
-在既有前缀缓存（`PromptCache`）与五级压缩（`ContextCompressor`）之上，FinDesk 补齐了两项生产高频能力：
+在既有前缀缓存（`PromptCache`）与五级压缩（`ContextCompressor`）之上，Agent Forge 补齐了两项生产高频能力：
 
 | 能力模块 | 核心符号 | 机制与工程要点 | CLI / API |
 |---|---|---|---|
-| **L1/L2 语义响应缓存** | `findesk/caching.py::SemanticResponseCache` | 先查 L1 精确规范化哈希，未命中再算 L2 余弦相似度（默认零依赖字符 n-gram，可注入 Dense Embedding）；强制 `scope`（租户/角色）隔离与 TTL 过期，避免跨权限串话 | `python3 -m findesk --semantic-cache`<br/>`POST /api/v1/capabilities/semantic_cache/run` |
-| **水位驱动自动压缩** | `findesk/compress.py::AutoContextCompressor`, `build_auto_compress_middleware` | 监控对话 token 占用比，超过 `high_watermark` 自动触发 L0–L4 压缩至目标预算，并校验关键事实接地（`facts_grounded`）；可直接作为 `before_model` 中间件挂载到 `AgentLoop` | `python3 -m findesk --auto-compress`<br/>`POST /api/v1/capabilities/auto_compress/run` |
+| **L1/L2 语义响应缓存** | `agent_forge/caching.py::SemanticResponseCache` | 先查 L1 精确规范化哈希，未命中再算 L2 余弦相似度（默认零依赖字符 n-gram，可注入 Dense Embedding）；强制 `scope`（租户/角色）隔离与 TTL 过期，避免跨权限串话 | `python3 -m agent_forge --semantic-cache`<br/>`POST /api/v1/capabilities/semantic_cache/run` |
+| **水位驱动自动压缩** | `agent_forge/compress.py::AutoContextCompressor`, `build_auto_compress_middleware` | 监控对话 token 占用比，超过 `high_watermark` 自动触发 L0–L4 压缩至目标预算，并校验关键事实接地（`facts_grounded`）；可直接作为 `before_model` 中间件挂载到 `AgentLoop` | `python3 -m agent_forge --auto-compress`<br/>`POST /api/v1/capabilities/auto_compress/run` |
 
 ---
 

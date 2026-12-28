@@ -1,7 +1,7 @@
 # V4 · OWASP Agentic 红队、Ragas 评估与多模态/Voice 架构（M5）
 
 > **模块归属**：模块六（L18 / L20 / 扩展） ｜ **架构里程碑**：M5（企业级治理与运维底座）
-> **核心代码**：`findesk/redteam.py`、`findesk/security.py`、`findesk/evals.py`、`findesk/multimodal.py`
+> **核心代码**：`agent_forge/redteam.py`、`agent_forge/security.py`、`agent_forge/evals.py`、`agent_forge/multimodal.py`
 > **实验脚本**：`labs/v3_04_redteam_eval_frameworks.py` ｜ **CLI**：`--redteam` / `--eval-v3` / `--multimodal`
 
 ---
@@ -99,19 +99,19 @@ flowchart TB
 
 ## 6. 真实代码落点
 
-- `findesk/security.py`：`OWASP_AGENTIC_2026`
-- `findesk/redteam.py`：`RedTeamSuite.run_all()`、`demo_redteam_report()`
-- `findesk/evals.py`：`RagasMetrics`、`LLMJudge`、`CanaryEvaluator`、`demo_eval_v3_report()`
-- `findesk/multimodal.py`：`MultimodalDocumentParser`、`VoiceAgentSimulator`、`demo_multimodal_report()`
+- `agent_forge/security.py`：`OWASP_AGENTIC_2026`
+- `agent_forge/redteam.py`：`RedTeamSuite.run_all()`、`demo_redteam_report()`
+- `agent_forge/evals.py`：`RagasMetrics`、`LLMJudge`、`CanaryEvaluator`、`demo_eval_v3_report()`
+- `agent_forge/multimodal.py`：`MultimodalDocumentParser`、`VoiceAgentSimulator`、`demo_multimodal_report()`
 
 ---
 
 ## 7. 动手实验与验收
 
 ```powershell
-python3 -m findesk --redteam --json
-python3 -m findesk --eval-v3 --json
-python3 -m findesk --multimodal --json
+python3 -m agent_forge --redteam --json
+python3 -m agent_forge --eval-v3 --json
+python3 -m agent_forge --multimodal --json
 python3 labs/v3_04_redteam_eval_frameworks.py
 python3 -W error::ResourceWarning -m unittest tests.test_v3_eval_frameworks -v
 ```

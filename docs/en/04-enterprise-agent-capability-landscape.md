@@ -1,8 +1,8 @@
 # Enterprise Agent Capability Landscape (10 Domains)
 
-Moving an AI Agent from a local prototype to an enterprise service requires coverage across ten engineering domains. This reference maps each domain to its production failure mode, engineering countermeasure, and FinDesk implementation.
+Moving an AI Agent from a local prototype to an enterprise service requires coverage across ten engineering domains. This reference maps each domain to its production failure mode, engineering countermeasure, and Agent Forge implementation.
 
-| # | Domain | Primary Failure Mode in Production | Engineering Countermeasure | FinDesk Reference |
+| # | Domain | Primary Failure Mode in Production | Engineering Countermeasure | Agent Forge Reference |
 |---|---|---|---|---|
 | **1** | **Model & Gateway** | Upstream 429s, runaway spend, vendor lock-in, secret leakage | Dual-protocol adapter, token-bucket limiter, tenant quotas, effort tiering, `mask_secret()` | `llm.py`, `gateway.py`, `config.py`, `costing.py` |
 | **2** | **Context & Caching** | Context rot, latency spikes, redundant prompt billing | Watermark-driven 5-level compression, prefix/exact/semantic caching, JIT retrieval | `context.py`, `caching.py`, `compress.py` |

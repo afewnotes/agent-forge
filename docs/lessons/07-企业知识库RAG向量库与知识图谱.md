@@ -106,7 +106,7 @@ BM25 是经典的关键词打分算法，核心逻辑只有三条工程直觉：
 
 ### 3.5 向量检索与 embedding 口径
 
-`Embedder` 有两个实现：`HashingEmbedder`（离线、确定性哈希向量，仅演示）与 `OpenAICompatibleEmbedder`（走 OpenAI 兼容 `/embeddings`，`FINDESK_EMBED_BASE` / `FINDESK_EMBED_KEY`）。**注意**：embedding 端点固定取 OpenAI 兼容配置，即使 LLM backend 选了 anthropic，也不会把 Messages 端点误用为 embedding 服务（`00` §3.12）。
+`Embedder` 有两个实现：`HashingEmbedder`（离线、确定性哈希向量，仅演示）与 `OpenAICompatibleEmbedder`（走 OpenAI 兼容 `/embeddings`，`AGENT_FORGE_EMBED_BASE` / `AGENT_FORGE_EMBED_KEY`）。**注意**：embedding 端点固定取 OpenAI 兼容配置，即使 LLM backend 选了 anthropic，也不会把 Messages 端点误用为 embedding 服务（`00` §3.12）。
 
 诚实边界：默认 `HashingEmbedder` **不是语义 embedding**，语义召回能力有限；生产需换真实 embedding 模型并做评估。
 
@@ -116,7 +116,7 @@ BM25 是经典的关键词打分算法，核心逻辑只有三条工程直觉：
 class VectorStoreFactory:
     @staticmethod
     def create(force: str | None = None) -> tuple[VectorStore, dict]:
-        mode = (force or os.getenv("FINDESK_VDB", "auto")).lower()
+        mode = (force or os.getenv("AGENT_FORGE_VDB", "auto")).lower()
         # auto: Qdrant → Chroma → TeachingVectorStore
 ```
 
@@ -130,7 +130,7 @@ class VectorStoreFactory:
 
 ```mermaid
 flowchart TD
-    A["VectorStoreFactory.create()"] --> B{"FINDESK_VDB ?"}
+    A["VectorStoreFactory.create()"] --> B{"AGENT_FORGE_VDB ?"}
     B -- "qdrant/chroma 强制" --> C{"服务/依赖可用 ?"}
     C -- "否" --> D["捕获 RuntimeError → 降级 auto<br/>写 forced_backend_failed 原因"]
     C -- "是" --> E["用该开源后端"]
@@ -331,8 +331,8 @@ flowchart TD
 
 ```bash
 python3 labs/stage07_rag_knowledge.py
-python3 -m findesk --vdb auto|qdrant|chroma|teaching --json
-python3 -m findesk --integrations        # 看 vector_db.backend / production_ready
+python3 -m agent_forge --vdb auto|qdrant|chroma|teaching --json
+python3 -m agent_forge --integrations        # 看 vector_db.backend / production_ready
 docker compose -f deploy/docker-compose.yml up -d qdrant   # 真连开源向量库（可选）
 ```
 

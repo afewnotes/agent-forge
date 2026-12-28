@@ -229,7 +229,31 @@ footer{border-top:1px solid var(--line);padding:18px 22px;color:var(--muted);fon
 .abbr-pop-cat{font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(59,130,246,.22);color:#93c5fd;border:1px solid rgba(147,197,253,.28)}
 .abbr-pop-full{color:#93c5fd;font-weight:600;font-size:12px;margin-bottom:4px}
 .abbr-pop-desc{color:#e2e8f0;font-size:12px}
-.lang-switch{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-left:auto;background:#fff}
+.header-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+.gs-trigger{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#f8fafc;color:var(--muted);border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;transition:border-color .14s,color .14s,background-color .14s}
+.gs-trigger:hover{border-color:var(--blue);color:var(--ink);background:#fff}
+.gs-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:5px;background:#fff;color:var(--ink);font-size:11px;font-family:ui-monospace,Consolas,monospace;line-height:1}
+.gs-modal{position:fixed;inset:0;z-index:160;background:rgba(15,23,42,.52);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:8vh 16px 16px}
+.gs-modal.on{display:flex}
+.gs-shell{width:min(760px,100%);max-height:78vh;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,.28);display:flex;flex-direction:column;overflow:hidden}
+.gs-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.gs-head input{flex:1;border:0;outline:none;font-size:15px;color:var(--ink);background:transparent}
+.gs-filters{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:#f8fafc;flex-wrap:wrap}
+.gs-tab{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:3px 10px;font-size:11.5px;cursor:pointer}
+.gs-tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.gs-count{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.gs-list{overflow:auto;padding:8px;flex:1;min-height:120px}
+.gs-item{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:10px;padding:9px 11px;cursor:pointer;margin-bottom:4px;color:var(--ink)}
+.gs-item:hover,.gs-item.active{background:var(--blue-soft);border-color:#c7dcff}
+.gs-item-top{display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap}
+.gs-item-title{font-weight:600;font-size:13.5px;color:var(--ink)}
+.gs-item-meta{font-size:11px;color:var(--muted);margin-left:auto}
+.gs-item-snip{font-size:12px;color:var(--muted);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.gs-item mark{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:3px}
+.gs-empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+.gs-foot{display:flex;align-items:center;gap:14px;padding:8px 14px;border-top:1px solid var(--line);background:#f8fafc;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.gs-foot span{display:inline-flex;align-items:center;gap:4px}
+.lang-switch{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .lang-switch button{border:0;background:transparent;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted)}
 .lang-switch button.active{background:var(--blue);color:#fff}
 </style>
@@ -242,9 +266,14 @@ footer{border-top:1px solid var(--line);padding:18px 22px;color:var(--muted);fon
     <a href="#diagram">6 视图图示</a><a href="#labs">16 互动实验</a><a href="#flashcards">48 面试闪卡</a>
     <a href="#commands">CLI 命令</a>
   </nav>
-  <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
-    <button type="button" data-lang="en" class="active">EN</button>
-    <button type="button" data-lang="zh">中文</button>
+  <div class="header-actions">
+    <button type="button" class="gs-trigger" id="globalSearchBtn" aria-label="Global Search">
+      <span>🔍</span><span id="globalSearchBtnText">全局搜索</span><kbd class="gs-kbd">/</kbd>
+    </button>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="active">EN</button>
+      <button type="button" data-lang="zh">中文</button>
+    </div>
   </div>
 </header>
 
@@ -645,6 +674,30 @@ python -W error::ResourceWarning -m unittest discover -s tests -v</pre>
     <div class="md-body-wrap">
       <div class="md-toc" id="mdToc"></div>
       <div class="md-content" id="mdContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 全局快捷键搜索弹窗 (/) -->
+<div class="gs-modal" id="globalSearchModal" role="dialog" aria-modal="true" aria-label="Global Search">
+  <div class="gs-shell">
+    <div class="gs-head">
+      <span>🔍</span>
+      <input id="globalSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索 27 讲义、8 配套文档、48 闪卡与正文内容…">
+      <button type="button" class="btn sm" id="globalSearchCloseBtn">Esc</button>
+    </div>
+    <div class="gs-filters" id="globalSearchTabs">
+      <button type="button" class="gs-tab active" data-scope="all">全部</button>
+      <button type="button" class="gs-tab" data-scope="lesson">讲义</button>
+      <button type="button" class="gs-tab" data-scope="doc">配套文档</button>
+      <button type="button" class="gs-tab" data-scope="flashcard">闪卡</button>
+      <span class="gs-count" id="globalSearchCount"></span>
+    </div>
+    <div class="gs-list" id="globalSearchList"></div>
+    <div class="gs-foot" id="globalSearchFoot">
+      <span><kbd class="gs-kbd">↑</kbd><kbd class="gs-kbd">↓</kbd> 选择</span>
+      <span><kbd class="gs-kbd">Enter</kbd> 打开</span>
+      <span><kbd class="gs-kbd">Esc</kbd> 关闭</span>
     </div>
   </div>
 </div>
@@ -1360,7 +1413,7 @@ function openMarkdownDoc(key){
 
 document.getElementById("mdCloseBtn").onclick = ()=>document.getElementById("mdReaderModal").classList.remove("on");
 document.getElementById("mdReaderModal").addEventListener("click", e=>{ if(e.target.id==="mdReaderModal") e.target.classList.remove("on"); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") document.getElementById("mdReaderModal").classList.remove("on"); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !document.getElementById("globalSearchModal")?.classList.contains("on")) document.getElementById("mdReaderModal").classList.remove("on"); });
 document.getElementById("mdCopyRawBtn").onclick = ()=>{
  const _rawDoc = curDocKey && (getActiveDocs()[curDocKey] || EMBEDDED_DOCS[curDocKey]);
  if(_rawDoc && navigator.clipboard){
@@ -2265,6 +2318,7 @@ document.getElementById("fcModalRandBtn").onclick = ()=>{
  renderFcModal();
 };
 document.addEventListener("keydown", e=>{
+ if(document.getElementById("globalSearchModal")?.classList.contains("on")) return;
  if(document.getElementById("mdReaderModal").classList.contains("on")) return;
  if(!document.getElementById("fcModal").classList.contains("on")) return;
  if(e.key === "Escape"){ closeFlashcardModal(); }
@@ -2371,7 +2425,15 @@ const UI_TEXT = {
     mdMarkDone: "Mark Completed ✓",
     mdCopyRaw: "Copy Markdown",
     mdClose: "Close (Esc)",
-    mdAbbrTag: "💡 Hover acronyms for definitions"
+    mdAbbrTag: "💡 Hover acronyms for definitions",
+    gsBtn: "Search",
+    gsPh: "Search 27 lessons, 8 docs, 48 flashcards & full text…",
+    gsTabs: {all: "All", lesson: "Lessons", doc: "Docs", flashcard: "Flashcards"},
+    gsBadge: {lesson: "Lesson", doc: "Doc", flashcard: "Flashcard"},
+    gsEmpty: "No matching lessons, docs, or flashcards.",
+    gsHint: "Type a keyword (e.g. MCP, RAG, KV Cache, HITL, LangGraph) or pick a quick entry:",
+    gsFoot: ["Select", "Open", "Close"],
+    gsCount: n => `${n} results`
   },
   zh: {
     title: "Agent Forge — L1→L5 AI Agent 工程实战互动工作台",
@@ -2431,7 +2493,15 @@ const UI_TEXT = {
     mdMarkDone: "标记已学完 ✓",
     mdCopyRaw: "复制原文",
     mdClose: "关闭 (Esc)",
-    mdAbbrTag: "💡 悬停缩写看释义"
+    mdAbbrTag: "💡 悬停缩写看释义",
+    gsBtn: "全局搜索",
+    gsPh: "搜索 27 讲义、8 配套文档、48 闪卡与正文内容…",
+    gsTabs: {all: "全部", lesson: "讲义", doc: "配套文档", flashcard: "闪卡"},
+    gsBadge: {lesson: "讲义", doc: "文档", flashcard: "闪卡"},
+    gsEmpty: "未找到匹配的讲义、文档或闪卡。",
+    gsHint: "输入关键词（如 MCP / RAG / KV Cache / HITL / LangGraph），或直接选择下方快捷入口：",
+    gsFoot: ["选择", "打开", "关闭"],
+    gsCount: n => `共 ${n} 条结果`
   }
 };
 
@@ -2502,13 +2572,252 @@ function applyLang(lang){
   setTxt("mdMarkDoneBtn", t.mdMarkDone);
   setTxt("mdCopyRawBtn", t.mdCopyRaw);
   setTxt("mdCloseBtn", t.mdClose);
+  setTxt("globalSearchBtnText", t.gsBtn);
+  const gsInput = document.getElementById("globalSearchInput");
+  if(gsInput) gsInput.placeholder = t.gsPh;
+  document.querySelectorAll("#globalSearchTabs [data-scope]").forEach(b=>{
+    if(t.gsTabs[b.dataset.scope]) b.textContent = t.gsTabs[b.dataset.scope];
+  });
+  const gsFoot = document.getElementById("globalSearchFoot");
+  if(gsFoot && t.gsFoot){
+    gsFoot.innerHTML = `<span><kbd class="gs-kbd">↑</kbd><kbd class="gs-kbd">↓</kbd> ${t.gsFoot[0]}</span><span><kbd class="gs-kbd">Enter</kbd> ${t.gsFoot[1]}</span><span><kbd class="gs-kbd">Esc</kbd> ${t.gsFoot[2]}</span>`;
+  }
 
   renderSide(document.getElementById("lessonSearch")?.value || "");
   renderCards(document.getElementById("cardSearch")?.value || "");
   renderFc();
   if(document.getElementById("fcModal")?.classList.contains("on")) renderFcModal();
   if(document.getElementById("mdReaderModal")?.classList.contains("on") && curDocKey) openMarkdownDoc(curDocKey);
+  if(typeof renderGlobalSearch === "function" && document.getElementById("globalSearchModal")?.classList.contains("on")) renderGlobalSearch();
 }
+
+/* ---------------- Global `/` Shortcut Search ---------------- */
+let gsScope = "all";
+let gsResults = [];
+let gsActiveIdx = 0;
+let gsPrevFocus = null;
+
+function isEditableTarget(el){
+  if(!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+}
+
+function gsHighlight(text, q){
+  const safe = escHtml(text || "");
+  if(!q) return safe;
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return safe.replace(new RegExp(escaped, "gi"), m => `<mark>${m}</mark>`);
+}
+
+function gsExtractSnippet(body, q){
+  if(!body) return "";
+  const plain = body.replace(/```[\s\S]*?```/g, " ").replace(/[#>*`|\[\]()]/g, " ").replace(/\s+/g, " ").trim();
+  if(!q) return plain.slice(0, 120);
+  const idx = plain.toLowerCase().indexOf(q.toLowerCase());
+  if(idx === -1) return plain.slice(0, 120);
+  const start = Math.max(0, idx - 36);
+  const end = Math.min(plain.length, idx + q.length + 84);
+  return (start > 0 ? "…" : "") + plain.slice(start, end) + (end < plain.length ? "…" : "");
+}
+
+function buildGlobalSearchResults(rawQuery){
+  const q = (rawQuery || "").trim();
+  const ql = q.toLowerCase();
+  const docs = getActiveDocs();
+  const items = [];
+
+  if(gsScope === "all" || gsScope === "lesson"){
+    LESSONS.forEach(x=>{
+      const v = lessonView(x);
+      const en = (typeof LESSONS_EN !== "undefined" && LESSONS_EN[x.id]) ? LESSONS_EN[x.id] : null;
+      const body = docs[x.f] || EMBEDDED_DOCS[x.f] || "";
+      const title = `${x.id} · ${v.t}`;
+      const metaText = `${x.id} ${x.t} ${x.d} ${x.tag} ${en ? en.t + " " + en.d + " " + en.tag : ""}`.toLowerCase();
+      if(!ql){
+        items.push({type:"lesson", score:10, title, meta:`${v.tag} · ${x.lv}`, snippet:v.d, open:()=>openMarkdownDoc(x.f)});
+        return;
+      }
+      let score = 0;
+      if(x.id.toLowerCase() === ql) score = 120;
+      else if((x.id + " " + v.t + " " + x.t).toLowerCase().includes(ql)) score = 100;
+      else if(metaText.includes(ql)) score = 80;
+      else if(body.toLowerCase().includes(ql)) score = 50;
+      if(score > 0){
+        const snip = score >= 80 ? v.d : gsExtractSnippet(body, q);
+        items.push({type:"lesson", score, title, meta:`${v.tag} · ${x.lv}`, snippet:snip, open:()=>openMarkdownDoc(x.f)});
+      }
+    });
+  }
+
+  if(gsScope === "all" || gsScope === "doc"){
+    const docLinks = [...document.querySelectorAll("aside a[data-doc]")];
+    docLinks.forEach(a=>{
+      const key = a.getAttribute("data-doc");
+      const title = a.textContent.trim();
+      const body = docs[key] || EMBEDDED_DOCS[key] || "";
+      if(!ql){
+        items.push({type:"doc", score:5, title, meta:key, snippet:gsExtractSnippet(body, ""), open:()=>openMarkdownDoc(key)});
+        return;
+      }
+      let score = 0;
+      if(title.toLowerCase().includes(ql) || key.toLowerCase().includes(ql)) score = 90;
+      else if(body.toLowerCase().includes(ql)) score = 45;
+      if(score > 0){
+        items.push({type:"doc", score, title, meta:key, snippet:gsExtractSnippet(body, q), open:()=>openMarkdownDoc(key)});
+      }
+    });
+  }
+
+  if(gsScope === "all" || gsScope === "flashcard"){
+    FLASHCARDS.forEach((fc, idx)=>{
+      const fv = fcView(fc);
+      const en = (typeof FLASHCARDS_EN !== "undefined" && FLASHCARDS_EN[idx]) ? FLASHCARDS_EN[idx] : null;
+      const catLabel = fcCatLabel(fc.cat);
+      const kindLabel = fcKindLabel(fc.kind);
+      const hay = [fc.cat, fc.kind, catLabel, kindLabel, fc.q, fc.concept, fc.problem, fc.scene, fc.tip,
+        en ? `${en.q} ${en.concept} ${en.problem} ${en.scene} ${en.tip}` : ""].join(" ").toLowerCase();
+      if(!ql){
+        if(idx < 6){
+          items.push({type:"flashcard", score:3, title:fv.q, meta:`${catLabel} · ${kindLabel}`, snippet:fv.concept, open:()=>openFlashcardModal(FLASHCARDS, idx, false)});
+        }
+        return;
+      }
+      let score = 0;
+      if(fv.q.toLowerCase().includes(ql) || fc.q.toLowerCase().includes(ql)) score = 85;
+      else if(hay.includes(ql)) score = 60;
+      if(score > 0){
+        const snip = fv.concept.toLowerCase().includes(ql) ? fv.concept
+          : (fv.problem.toLowerCase().includes(ql) ? fv.problem
+          : (fv.scene.toLowerCase().includes(ql) ? fv.scene : fv.tip));
+        items.push({type:"flashcard", score, title:fv.q, meta:`${catLabel} · ${kindLabel}`, snippet:snip, open:()=>openFlashcardModal(FLASHCARDS, idx, false)});
+      }
+    });
+  }
+
+  items.sort((a,b)=>b.score - a.score);
+  return ql ? items.slice(0, 40) : items.slice(0, 12);
+}
+
+function renderGlobalSearch(){
+  const t = UI_TEXT[curLang];
+  const input = document.getElementById("globalSearchInput");
+  const list = document.getElementById("globalSearchList");
+  const countEl = document.getElementById("globalSearchCount");
+  const q = (input?.value || "").trim();
+  gsResults = buildGlobalSearchResults(q);
+  gsActiveIdx = gsResults.length ? Math.min(gsActiveIdx, gsResults.length - 1) : 0;
+  if(countEl) countEl.textContent = q ? t.gsCount(gsResults.length) : "";
+  if(!gsResults.length){
+    list.innerHTML = `<div class="gs-empty">${escHtml(t.gsEmpty)}</div>`;
+    return;
+  }
+  const hintHtml = !q ? `<div style="font-size:11.5px;color:var(--muted);padding:2px 8px 6px">${escHtml(t.gsHint)}</div>` : "";
+  list.innerHTML = hintHtml + gsResults.map((item, i)=>{
+    const badgeCls = item.type === "lesson" ? "" : (item.type === "doc" ? "t" : "p");
+    return `<button type="button" class="gs-item ${i===gsActiveIdx?"active":""}" data-gs-idx="${i}">
+      <div class="gs-item-top">
+        <span class="tag ${badgeCls}">${escHtml(t.gsBadge[item.type])}</span>
+        <span class="gs-item-title">${gsHighlight(item.title, q)}</span>
+        <span class="gs-item-meta">${escHtml(item.meta)}</span>
+      </div>
+      <div class="gs-item-snip">${gsHighlight(item.snippet, q)}</div>
+    </button>`;
+  }).join("");
+  list.querySelectorAll("[data-gs-idx]").forEach(btn=>{
+    btn.addEventListener("mouseenter", ()=>{
+      gsActiveIdx = Number(btn.dataset.gsIdx);
+      syncGlobalSearchActive(false);
+    });
+    btn.addEventListener("click", ()=> selectGlobalSearchItem(Number(btn.dataset.gsIdx)));
+  });
+}
+
+function syncGlobalSearchActive(scroll){
+  const list = document.getElementById("globalSearchList");
+  if(!list) return;
+  list.querySelectorAll("[data-gs-idx]").forEach(btn=>{
+    const on = Number(btn.dataset.gsIdx) === gsActiveIdx;
+    btn.classList.toggle("active", on);
+    if(on && scroll) btn.scrollIntoView({block:"nearest"});
+  });
+}
+
+function selectGlobalSearchItem(idx){
+  const item = gsResults[idx];
+  if(!item) return;
+  closeGlobalSearch(false);
+  item.open();
+}
+
+function openGlobalSearch(){
+  const modal = document.getElementById("globalSearchModal");
+  const input = document.getElementById("globalSearchInput");
+  if(!modal || !input) return;
+  gsPrevFocus = document.activeElement;
+  modal.classList.add("on");
+  gsActiveIdx = 0;
+  renderGlobalSearch();
+  input.focus();
+  input.select();
+}
+
+function closeGlobalSearch(restoreFocus){
+  const modal = document.getElementById("globalSearchModal");
+  if(!modal) return;
+  modal.classList.remove("on");
+  if(restoreFocus && gsPrevFocus && typeof gsPrevFocus.focus === "function"){
+    gsPrevFocus.focus();
+  }
+}
+
+document.getElementById("globalSearchBtn")?.addEventListener("click", openGlobalSearch);
+document.getElementById("globalSearchCloseBtn")?.addEventListener("click", ()=> closeGlobalSearch(true));
+document.getElementById("globalSearchModal")?.addEventListener("click", e=>{
+  if(e.target.id === "globalSearchModal") closeGlobalSearch(true);
+});
+document.getElementById("globalSearchInput")?.addEventListener("input", ()=>{
+  gsActiveIdx = 0;
+  renderGlobalSearch();
+});
+document.querySelectorAll("#globalSearchTabs [data-scope]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll("#globalSearchTabs [data-scope]").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    gsScope = b.dataset.scope;
+    gsActiveIdx = 0;
+    renderGlobalSearch();
+    document.getElementById("globalSearchInput")?.focus();
+  });
+});
+
+document.addEventListener("keydown", e=>{
+  const modal = document.getElementById("globalSearchModal");
+  if(!modal) return;
+  const isOpen = modal.classList.contains("on");
+  if(isOpen){
+    if(e.key === "Escape"){
+      e.preventDefault();
+      closeGlobalSearch(true);
+    } else if(e.key === "ArrowDown"){
+      e.preventDefault();
+      if(gsResults.length){ gsActiveIdx = (gsActiveIdx + 1) % gsResults.length; syncGlobalSearchActive(true); }
+    } else if(e.key === "ArrowUp"){
+      e.preventDefault();
+      if(gsResults.length){ gsActiveIdx = (gsActiveIdx - 1 + gsResults.length) % gsResults.length; syncGlobalSearchActive(true); }
+    } else if(e.key === "Enter"){
+      if(gsResults.length){
+        e.preventDefault();
+        selectGlobalSearchItem(gsActiveIdx);
+      }
+    }
+    return;
+  }
+  if(e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditableTarget(e.target)){
+    e.preventDefault();
+    openGlobalSearch();
+  }
+});
 
 document.querySelectorAll("#langSwitch button").forEach(b=>b.addEventListener("click", ()=> applyLang(b.dataset.lang)));
 applyLang(curLang);

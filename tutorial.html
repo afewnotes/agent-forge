@@ -1341,7 +1341,7 @@ const ABBR_GLOSSARY = {
 };
 
 const ABBR_KEYS = Object.keys(ABBR_GLOSSARY).sort((a,b)=>b.length - a.length);
-const ABBR_RE = new RegExp("(?<![A-Za-z0-9_-])(" + ABBR_KEYS.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")(?![A-Za-z0-9_-])", "g");
+const ABBR_RE = new RegExp("(^|[^A-Za-z0-9_-])(" + ABBR_KEYS.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")(?![A-Za-z0-9_-])", "g");
 const ABBR_SKIP_TAGS = new Set(["SCRIPT","STYLE","CODE","PRE","TEXTAREA","INPUT","BUTTON","SELECT","OPTION","A","ABBR","SVG","svg"]);
 
 function annotateAbbreviations(rootEl){
@@ -1371,15 +1371,17 @@ function annotateAbbreviations(rootEl){
    let last = 0, m;
    const frag = document.createDocumentFragment();
    while((m = ABBR_RE.exec(val)) !== null){
-     if(m.index > last) frag.appendChild(document.createTextNode(val.slice(last, m.index)));
-     const key = m[1];
+     const lead = m[1] || "";
+     const key = m[2];
+     const start = m.index + lead.length;
+     if(start > last) frag.appendChild(document.createTextNode(val.slice(last, start)));
      const abbr = document.createElement("abbr");
      abbr.className = "abbr-tip";
      abbr.tabIndex = 0;
      abbr.dataset.abbr = key;
      abbr.textContent = key;
      frag.appendChild(abbr);
-     last = m.index + key.length;
+     last = start + key.length;
    }
    if(last < val.length) frag.appendChild(document.createTextNode(val.slice(last)));
    textNode.parentNode.replaceChild(frag, textNode);

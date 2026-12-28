@@ -1,0 +1,16 @@
+[project]
+name = "agent-forge"
+version = "5.0.0"
+description = "Agent Forge — Enterprise AI Agent Engineering Tutorials (L1-L5), Interactive HTML Workbench, and Step-by-Step Labs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

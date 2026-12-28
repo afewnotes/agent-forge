@@ -22,8 +22,7 @@ This guide outlines the incremental construction path of an enterprise agent pla
 ## Running Verification Labs
 
 ```bash
-# Link the FinDesk runtime (sibling directory auto-detected by labs/_bootstrap.py)
-pip install -e ../findesk
+# Zero external dependencies — run directly with Python 3.11+ stdlib
 
 # Run an individual stage lab
 python3 labs/stage08_agent_loop.py

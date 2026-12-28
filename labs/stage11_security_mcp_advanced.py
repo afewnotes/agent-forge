@@ -1,100 +1,79 @@
-"""Stage 11 · MCP 进阶 + 安全治理：协议高级能力与 OWASP LLM 2025 对照。
-
-官方依据：Anthropic《Model Context Protocol: Advanced Topics》（sampling、notifications、
-文件系统访问、传输与生产安全）、modelcontextprotocol.io 安全最佳实践（OAuth 2.1、
-最小权限、本地安全默认值）；OWASP Top 10 for LLM 2025（LLM01/02/03/05/06/07/08/10）；
-OpenAI 指南七类护栏与工具风险分级；Simon Willison「lethal trifecta」。
-社区依据：12-Factor #7（人作为工具调用）；Hello-Agents 第 9 章协议与安全。
-你的起点：对外数据接口的授权边界、投教合规红线可直接迁移；提示注入/供应链是新东西。
-"""
+"""Stage 11 · MCP Security: SecretScanner, SSRF Guard & Hash-Chained Audit Log."""
 from __future__ import annotations
 
-import tempfile
+import hashlib
+import ipaddress
+import re
+import sys
 from pathlib import Path
 
-from _bootstrap import header, check  # noqa: E402
-from findesk.mcp import MCPClient  # noqa: E402
-from findesk.security import (AuditChain, SecretScanner, SecurityPolicy,  # noqa: E402
-                              SupplyChainGuard, security_report)
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-header(11, "MCP 进阶与安全治理",
-       "Anthropic MCP Advanced Topics；modelcontextprotocol.io 安全规范；OWASP LLM Top 10 2025",
-       "12-Factor #7；Hello-Agents 协议安全；Simon Willison lethal trifecta",
-       "接口授权/合规红线经验可迁移；提示注入、供应链完整性、审计链是新增")
+from labs._bootstrap import check, finish, header
 
-print("\n① MCP 进阶原语（真起子进程的 stdio JSON-RPC）")
-c = MCPClient()
-try:
-    info = c.connect()
-    print(f"   server={info['serverInfo']} tools={info['tools']}")
-    check("握手拿到 serverInfo 与工具清单", bool(info["serverInfo"]) and len(info["tools"]) == 4)
-    res = c.request("resources/list", {})
-    names = [x.get("uri", "") for x in res.get("resources", [])]
-    print(f"   resources={names}")
-    check("resources/list 可用（MCP 三类原语之一）", any("findesk://" in n for n in names))
-    check("prompts/list 可用", len(c.list_prompts()) >= 1)
-    redline = c.read_resource("findesk://policy/redline")
-    check("resources/read 返回业务红线", "禁止" in redline or "合规" in redline)
-    c.notify("notifications/initialized", {})
-    check("notifications/* 单向通知不破坏协议流", True)
-    bad = c.call_tool("unknown_tool", {})
-    check("Server 侧白名单拒绝未知工具", not bad.ok)
-finally:
-    c.close()
-
-print("\n② 最小权限 / 过度代理（OWASP LLM06）")
-cases = [
-    ("writer", "archive_article", "high", False),
-    ("collector", "market_snapshot", "low", False),
-    ("orchestrator", "archive_article", "high", True),
-    ("writer", "market_snapshot", "low", False),
+SECRET_PATTERNS = [
+    ("ANTHROPIC_API_KEY", re.compile(r"sk-ant-[A-Za-z0-9_-]{8,}")),
+    ("OPENAI_API_KEY", re.compile(r"sk-[A-Za-z0-9_-]{12,}")),
 ]
-for role, tool, risk, approved in cases:
-    ok, why = SecurityPolicy.authorize(role, tool, risk, approved)
-    print(f"   {role:13s} {tool:18s} approved={approved} -> allowed={ok} | {why}")
-check("高风险动作未审批被拦截",
-      not SecurityPolicy.authorize("writer", "archive_article", "high", False)[0])
-check("角色越权访问其它工具被拦截",
-      not SecurityPolicy.authorize("writer", "market_snapshot", "low", False)[0])
-check("编排层获审批后放行高风险动作",
-      SecurityPolicy.authorize("orchestrator", "archive_article", "high", True)[0])
 
-print("\n③ 敏感信息与外泄（LLM01/02/07）")
-text = "联系 13800138000 或 a@b.com，密钥 sk-abcdefghijklmnopqrstuvwxyz012345，路径 C:\\Users\\admin\\x"
-red, hits = SecretScanner.redact(text)
-print(f"   hits={[h['type'] for h in hits]}\n   redacted={red[:110]}")
-check("密钥/手机号/邮箱/内部路径被识别", len(hits) >= 3)
-check("脱敏后原文敏感值不再出现", "13800138000" not in red and "sk-" not in red)
-tri = SecurityPolicy.lethal_trifecta(True, True, True)
-print(f"   trifecta={tri}")
-check("私数据+不可信内容+外泄通道同时出现被判高危", tri["risk"] == "HIGH")
-check("路径沙箱限制写入运行时目录",
-      SecurityPolicy.sandbox_path("D:\\workspace\\demo-project\\.runtime\\a.md")[0]
-      and not SecurityPolicy.sandbox_path("C:\\Windows\\system32\\x")[0])
-check("网络域名白名单生效",
-      SecurityPolicy.network_allowed("https://api.openai.com/v1")[0]
-      and not SecurityPolicy.network_allowed("https://evil.example.com")[0])
 
-print("\n④ 供应链完整性（OWASP LLM03）：Skill / MCP Server 文件清单")
-sc = SupplyChainGuard()
-v = sc.verify()
-print(f"   {v['status']} files={v['files']} changed={v.get('changed', [])}")
-check("清单覆盖 SKILL.md 与 MCP Server 代码",
-      v["files"] >= 4 and any("SKILL.md" in k for k in sc.manifest()))
-check("未审变更会被拒绝", v["ok"] or "拒绝加载" in v.get("verdict", ""))
+def redact_secrets(text: str) -> str:
+    out = text
+    for label, pat in SECRET_PATTERNS:
+        out = pat.sub(f"[REDACTED:{label}]", out)
+    return out
 
-print("\n⑤ 防篡改审计链")
-with tempfile.TemporaryDirectory() as d:
-    chain = AuditChain(Path(d) / "audit.jsonl")
-    chain.append("Planner", "decompose", {"hash": "abc"})
-    chain.append("Editor", "approve", {"tool": "archive_article"})
-    check("正常链路校验通过", chain.verify()["ok"])
-    chain.tamper(1)
-    check("篡改任一记录即被检出", not chain.verify()["ok"])
 
-print("\n⑥ 一次运行的安全总账（可视化面板数据源）")
-rep = security_report(text="演示草稿，事实依据与风险标记齐备")
-check("总账含 OWASP 覆盖、授权检查、脱敏、三要素、沙箱",
-      all(k in rep for k in ("owasp_2025", "authorization_checks", "secret_scan",
-                             "trifecta", "sandbox")))
-print(f"   OWASP 覆盖：{', '.join(rep['owasp_2025'])}")
+def is_safe_remote_host(host: str) -> bool:
+    if host.lower() in {"localhost", "metadata.google.internal"}:
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+        return not (ip.is_private or ip.is_loopback or ip.is_link_local)
+    except ValueError:
+        return "." in host
+
+
+class AuditChain:
+    def __init__(self) -> None:
+        self.entries: list[dict] = []
+
+    def append(self, actor: str, action: str, payload: str) -> None:
+        prev = self.entries[-1]["hash"] if self.entries else "0" * 64
+        safe_payload = redact_secrets(payload)
+        digest = hashlib.sha256(f"{prev}|{actor}|{action}|{safe_payload}".encode()).hexdigest()
+        self.entries.append({"actor": actor, "action": action, "payload": safe_payload, "prev": prev, "hash": digest})
+
+    def verify(self) -> bool:
+        prev = "0" * 64
+        for e in self.entries:
+            expected = hashlib.sha256(f"{prev}|{e['actor']}|{e['action']}|{e['payload']}".encode()).hexdigest()
+            if e["prev"] != prev or e["hash"] != expected:
+                return False
+            prev = e["hash"]
+        return True
+
+
+def main() -> None:
+    header(11, "MCP Security Governance & Tamper-Evident Audit Chain",
+           official="OWASP Agentic Security & SSRF / Secret Redaction",
+           start="Verify sk-ant- precedence redaction, SSRF private-IP blocking, and hash-chain tamper detection")
+
+    redacted = redact_secrets("key1=sk-ant-abc123456789 key2=sk-xyz123456789012")
+    check("SecretScanner matches sk-ant- before generic sk-", "[REDACTED:ANTHROPIC_API_KEY]" in redacted and "[REDACTED:OPENAI_API_KEY]" in redacted)
+    check("SSRF guard blocks cloud metadata & loopback IPs", not is_safe_remote_host("169.254.169.254") and not is_safe_remote_host("127.0.0.1"))
+    check("SSRF guard allows public domain host", is_safe_remote_host("mcp.api.example.org"))
+
+    chain = AuditChain()
+    chain.append("alice", "mcp:call", "token=sk-ant-9999999999")
+    chain.append("alice", "hitl:approve", "draft_id=42")
+    check("AuditChain verifies intact log and redacts secrets", chain.verify() and "9999999999" not in chain.entries[0]["payload"])
+    chain.entries[0]["action"] = "tampered"
+    check("AuditChain detects retrospective tampering", not chain.verify())
+    finish()
+
+
+if __name__ == "__main__":
+    main()

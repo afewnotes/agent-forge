@@ -1,72 +1,186 @@
-"""v3.0 实验 01：AI 网关、AG-UI SSE 流式、受限代码沙箱与结构化输出修复环。
+"""V1 Lab: AI Gateway (Routing/Quota/Rate-Limit), AG-UI SSE Stream, AST Sandbox & Structured Repair Loop.
 
-运行：python labs/v3_01_gateway_streaming_sandbox.py
-对应讲义：docs/lessons/V1-AI网关流式AGUI与代码沙箱.md
+Run: python3 labs/v3_01_gateway_streaming_sandbox.py
+Zero external dependencies (Python 3.11+ stdlib only).
 """
 from __future__ import annotations
 
+import ast
+import json
 import sys
+import time
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from findesk.gateway import ModelRouter, demo_gateway_report
-from findesk.sandbox import ASTSafetyChecker, demo_sandbox_report
-from findesk.streaming import AGUI_EVENT_TYPES, demo_stream_report, stream_scenario
-from findesk.structured import demo_structured_report
-
-PASS = 0
-FAIL = 0
+from labs._bootstrap import check, finish, header  # noqa: E402
 
 
-def check(name: str, cond: bool) -> None:
-    global PASS, FAIL
-    if cond:
-        PASS += 1
-        print(f"[PASS] {name}")
-    else:
-        FAIL += 1
-        print(f"[FAIL] {name}")
+class ModelRouter:
+    TIERS = {
+        "planner": {"tier": "strong", "model": "strong-reasoning-v1"},
+        "writer": {"tier": "balanced", "model": "balanced-gen-v1"},
+        "collector": {"tier": "fast", "model": "fast-extract-v1"},
+    }
+
+    @classmethod
+    def select(cls, role: str) -> dict[str, str]:
+        return cls.TIERS.get(role, {"tier": "balanced", "model": "balanced-gen-v1"})
 
 
-print("=" * 78)
-print("v3.0 Lab 01 · AI 网关 / AG-UI SSE 流式 / 代码沙箱 / 结构化输出修复环")
-print("=" * 78)
+class AIGateway:
+    def __init__(self, daily_quota: int = 1000, bucket_capacity: int = 2) -> None:
+        self.daily_quota = daily_quota
+        self.used_quota = 0
+        self.tokens = bucket_capacity
 
-gw = demo_gateway_report()
-statuses = [r["status"] for r in gw["records"]]
-print(f"① AI 网关状态序列：{statuses}")
-check("网关包含正常放行/降级/配额拦截/令牌桶限流四类结果",
-      statuses == ["ok", "fallback", "quota_exceeded", "rate_limited"])
-check("ModelRouter 将 planner 路由至 strong 档位",
-      ModelRouter.select("planner")["tier"] == "strong")
-check("ModelRouter 将 collector 路由至 fast 档位",
-      ModelRouter.select("collector")["tier"] == "fast")
+    def request(self, role: str, est_tokens: int, primary_down: bool = False) -> dict[str, str]:
+        if self.used_quota + est_tokens > self.daily_quota:
+            return {"status": "quota_exceeded", "model": "none"}
+        if self.tokens <= 0:
+            return {"status": "rate_limited", "model": "none"}
+        self.tokens -= 1
+        self.used_quota += est_tokens
+        route = ModelRouter.select(role)
+        if primary_down:
+            return {"status": "fallback", "model": "fallback-lite-v1"}
+        return {"status": "ok", "model": route["model"]}
 
-st = demo_stream_report()
-evs = list(stream_scenario("gold_flash", delay_s=0.0))
-print(f"② AG-UI SSE 事件数：{st['metrics']['total_events']} | TTFT={st['metrics']['ttft_ms']}ms")
-check("AG-UI 流首尾事件分别为 RUN_STARTED 与 RUN_FINISHED",
-      evs[0].type == "RUN_STARTED" and evs[-1].type == "RUN_FINISHED")
-check("AG-UI 流包含 TOOL_CALL_START 与 TEXT_MESSAGE_CONTENT",
-      "TOOL_CALL_START" in st["event_types_emitted"]
-      and "TEXT_MESSAGE_CONTENT" in st["event_types_emitted"])
-check("所有 SSE 事件类型均属于 AGUI_EVENT_TYPES",
-      all(e.type in AGUI_EVENT_TYPES for e in evs))
 
-sb = demo_sandbox_report()
-print(f"③ 代码沙箱测试数：{len(sb['cases'])} | all_matched={sb['all_matched']}")
-check("合法计算执行成功且恶意逃逸/超时全部拦截", sb["all_matched"] is True)
-ok_ast, _ = ASTSafetyChecker.check("import os\nos.system('ls')")
-check("AST 静态拦截 os 导入", ok_ast is False)
+AGUI_EVENT_TYPES = {
+    "RUN_STARTED",
+    "TOOL_CALL_START",
+    "TOOL_CALL_END",
+    "TEXT_MESSAGE_START",
+    "TEXT_MESSAGE_CONTENT",
+    "TEXT_MESSAGE_END",
+    "RUN_FINISHED",
+}
 
-sr = demo_structured_report()
-print(f"④ 结构化输出修复环：attempts={sr['attempts']} | passed={sr['passed']}")
-check("脏 JSON 经自动修复环通过强校验", sr["passed"] is True and sr["attempts"] == 3)
-check("最终输出包含期望字段", sr["final_data"]["symbol"] == "XAUUSD")
 
-print(f"\nLAB_SUMMARY PASS={PASS} FAIL={FAIL}")
-if FAIL:
-    sys.exit(1)
+@dataclass(frozen=True)
+class AGUIEvent:
+    type: str
+    payload: dict[str, object]
+
+    def to_sse(self) -> str:
+        return f"event: {self.type}\ndata: {json.dumps(self.payload, ensure_ascii=False)}\n\n"
+
+
+def stream_agui_run(run_id: str) -> list[AGUIEvent]:
+    return [
+        AGUIEvent("RUN_STARTED", {"run_id": run_id}),
+        AGUIEvent("TOOL_CALL_START", {"tool": "market_snapshot"}),
+        AGUIEvent("TOOL_CALL_END", {"tool": "market_snapshot", "ok": True}),
+        AGUIEvent("TEXT_MESSAGE_START", {"role": "assistant"}),
+        AGUIEvent("TEXT_MESSAGE_CONTENT", {"delta": "XAUUSD 2681.4 (+0.49%)"}),
+        AGUIEvent("TEXT_MESSAGE_END", {}),
+        AGUIEvent("RUN_FINISHED", {"run_id": run_id, "status": "ok"}),
+    ]
+
+
+class ASTSafetyChecker:
+    BLOCKED_IMPORTS = {"os", "sys", "subprocess", "socket", "shutil", "pathlib"}
+    BLOCKED_CALLS = {"eval", "exec", "__import__", "open", "compile"}
+
+    @classmethod
+    def check(cls, code: str) -> tuple[bool, str]:
+        try:
+            tree = ast.parse(code)
+        except SyntaxError as exc:
+            return False, f"syntax_error: {exc}"
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.split(".")[0] in cls.BLOCKED_IMPORTS:
+                        return False, f"blocked_import:{alias.name}"
+            elif isinstance(node, ast.ImportFrom):
+                if (node.module or "").split(".")[0] in cls.BLOCKED_IMPORTS:
+                    return False, f"blocked_import:{node.module}"
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+                if node.func.id in cls.BLOCKED_CALLS:
+                    return False, f"blocked_call:{node.func.id}"
+            elif isinstance(node, ast.Attribute) and node.attr.startswith("__"):
+                return False, f"blocked_dunder:{node.attr}"
+        return True, "ok"
+
+    @classmethod
+    def run_safe(cls, code: str) -> dict[str, object]:
+        ok, reason = cls.check(code)
+        if not ok:
+            return {"ok": False, "reason": reason, "result": None}
+        env: dict[str, object] = {"__builtins__": {"abs": abs, "len": len, "round": round, "sum": sum, "min": min, "max": max}}
+        exec(compile(code, "<sandbox>", "exec"), env, env)
+        return {"ok": True, "reason": "ok", "result": env.get("result")}
+
+
+def structured_repair_loop(raw_outputs: list[str], required_keys: set[str]) -> dict[str, object]:
+    for attempt, raw in enumerate(raw_outputs, start=1):
+        cleaned = raw.strip().removeprefix("```json").removesuffix("```").strip()
+        try:
+            data = json.loads(cleaned)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data, dict) and required_keys.issubset(data.keys()):
+            return {"passed": True, "attempts": attempt, "final_data": data}
+    return {"passed": False, "attempts": len(raw_outputs), "final_data": None}
+
+
+def main() -> None:
+    header("V1", "AI Gateway, AG-UI SSE Streaming, AST Sandbox & Structured Repair",
+           official="AG-UI event protocol; defense-in-depth AST execution sandbox",
+           community="Tiered model routing, token-bucket rate limiting, JSON repair loop")
+
+    # 1. Gateway routing, fallback, quota, rate-limit
+    gw = AIGateway(daily_quota=500, bucket_capacity=2)
+    statuses = [
+        gw.request("planner", 150)["status"],
+        gw.request("collector", 150, primary_down=True)["status"],
+        gw.request("writer", 300)["status"],  # exceeds remaining 200 quota
+        gw.request("collector", 50)["status"],  # bucket empty -> rate_limited
+    ]
+    check("Gateway emits ok / fallback / quota_exceeded / rate_limited",
+          statuses == ["ok", "fallback", "quota_exceeded", "rate_limited"],
+          str(statuses))
+    check("ModelRouter maps planner -> strong and collector -> fast",
+          ModelRouter.select("planner")["tier"] == "strong"
+          and ModelRouter.select("collector")["tier"] == "fast")
+
+    # 2. AG-UI SSE stream
+    t0 = time.perf_counter()
+    events = stream_agui_run("run-v1-01")
+    ttft_ms = round((time.perf_counter() - t0) * 1000, 3)
+    types = [e.type for e in events]
+    check("AG-UI stream starts with RUN_STARTED and ends with RUN_FINISHED",
+          types[0] == "RUN_STARTED" and types[-1] == "RUN_FINISHED")
+    check("AG-UI stream emits TOOL_CALL_START and TEXT_MESSAGE_CONTENT",
+          "TOOL_CALL_START" in types and "TEXT_MESSAGE_CONTENT" in types, f"ttft={ttft_ms}ms")
+    check("All emitted events belong to AGUI_EVENT_TYPES and serialize to SSE",
+          all(e.type in AGUI_EVENT_TYPES and e.to_sse().startswith("event: ") for e in events))
+
+    # 3. AST sandbox
+    good = ASTSafetyChecker.run_safe("prices = [2670.0, 2681.4]\nresult = round(sum(prices)/len(prices), 2)")
+    bad_os = ASTSafetyChecker.run_safe("import os\nos.system('ls')")
+    bad_dunder = ASTSafetyChecker.run_safe("result = ().__class__.__mro__")
+    check("Safe numeric computation succeeds in sandbox", good["ok"] and good["result"] == 2675.7)
+    check("AST checker blocks os import", not bad_os["ok"] and "blocked_import" in bad_os["reason"])
+    check("AST checker blocks dunder attribute escape", not bad_dunder["ok"] and "blocked_dunder" in bad_dunder["reason"])
+
+    # 4. Structured output repair loop
+    dirty_stream = [
+        "not json at all",
+        '{"symbol": "XAUUSD"}',  # missing price
+        '```json\n{"symbol": "XAUUSD", "price": 2681.4}\n```',
+    ]
+    sr = structured_repair_loop(dirty_stream, {"symbol", "price"})
+    check("Dirty JSON passes schema validation via repair loop",
+          sr["passed"] is True and sr["attempts"] == 3 and sr["final_data"]["symbol"] == "XAUUSD")
+
+    finish()
+
+
+if __name__ == "__main__":
+    main()

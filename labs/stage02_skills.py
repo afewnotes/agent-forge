@@ -1,42 +1,72 @@
-"""Stage 2 · Skills 原理及设计：SKILL.md、frontmatter、三级渐进式披露、Skill vs MCP。"""
-from _bootstrap import header, check  # noqa: F401
-from findesk.skills import SkillRegistry
+"""Stage 02 · Skills 3-Level Progressive Disclosure (L1 -> L2 -> L3) & Audit Trail."""
+from __future__ import annotations
 
-header(8, "Skills 原理及设计（全新）",
-       "Anthropic《Equipping agents for the real world with Agent Skills》；agentskills.io 开放标准；Claude Academy",
-       "Hello-Agents Extra05（Skills vs MCP）、Extra08（如何写好 Skill）",
-       "全新；但与你「把一次性劳动沉淀为平台能力」的经验同构：Skill 就是给新人写的入职手册")
+import re
+from dataclasses import dataclass, field
+import sys
+from pathlib import Path
 
-reg = SkillRegistry()
-print("\n① L1 启动时注入 system prompt 的只有元数据：")
-print(reg.digest())
-print(f"   共 {len(reg.skills)} 个 Skill，digest 仅 {len(reg.digest())} 字符")
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-print(f"\n② 命中判定（真实 Agent 由模型依据 description 判断）：")
-for task in ("写一条快讯草稿", "做合规复核", "解释行情波动"):
-    print(f"   {task:12s} -> {reg.match(task)}")
+from labs._bootstrap import check, finish, header
 
-print("\n③ L2 命中才加载全文（写作规范节选）：")
-full = reg.load_full("flash-news-writing")
-print("   " + full[:180].replace("\n", "\n   "))
 
-print("\n④ L3 更深层参考文件按需加载：")
-ref = reg.load_reference("flash-news-writing", "references/style.md")
-print("   " + ref[:150].replace("\n", "\n   "))
-deep = reg.load_reference("compliance-redline", "references/forbidden.md")
-print(f"   合规 HIGH 细则：{deep[:80].replace(chr(10),' ')}...")
+@dataclass
+class Skill:
+    name: str
+    description: str
+    body: str
+    scripts: dict[str, str] = field(default_factory=dict)
 
-print(f"\n⑤ 加载审计：{reg.audit()}")
 
-print("\n⑥ Skill vs MCP（社区最常问的对比）：")
-print("   MCP  = 给 Agent 接上手脚：暴露工具/资源/提示词，解决「能做什么」")
-print("   Skill = 给 Agent 装上专业知识：指令 + 脚本 + 参考，解决「该怎么做」")
-print("   MCP 是协议（跨进程、可发现）；Skill 是上下文（渐进披露、省 token）")
-print("   两者可叠加：本教程的 Skill 里引用了 MCP 工具名。")
+class SkillRegistry:
+    def __init__(self, skills: list[Skill]) -> None:
+        self._skills = {s.name: s for s in skills}
+        self.audit_log: list[dict] = []
 
-check("L1 只含 name+description", "硬性结构" not in reg.digest())
-check("L2 全文确实被加载", "flash-news-writing" in reg.audit()["level2_full_loaded"])
-check("L3 参考按需加载", any("references/" in x for x in reg.audit()["level3_references_loaded"]))
-check("三个 Skill 均可被发现", len(reg.skills) == 3)
-print("\n实操：照着 SKILL.md 规范新增一个「财经日历简报」Skill，并验证 L1 不需要改代码即可被发现。")
-print("思考题：① 为什么渐进式披露能让 Skill 的上下文规模近乎无界？② 什么该写成脚本而不是指令？")
+    def l1_index(self) -> str:
+        return "\n".join(f"- {s.name}: {s.description}" for s in self._skills.values())
+
+    def match_l2(self, task: str) -> list[str]:
+        tokens = set(re.findall(r"[a-z0-9\u4e00-\u9fff]+", task.lower()))
+        scored = []
+        for s in self._skills.values():
+            hay = set(re.findall(r"[a-z0-9\u4e00-\u9fff]+", f"{s.name} {s.description}".lower()))
+            overlap = len(tokens & hay)
+            if overlap:
+                scored.append((overlap, s.name))
+        return [name for _, name in sorted(scored, reverse=True)]
+
+    def load_full(self, name: str, actor: str = "writer") -> str:
+        s = self._skills[name]
+        self.audit_log.append({"level": "L2", "skill": name, "actor": actor, "chars": len(s.body)})
+        return s.body
+
+
+def main() -> None:
+    header(2, "Skills Progressive Disclosure (L1 -> L2 -> L3)",
+           official="Anthropic Agent Skills (SKILL.md)",
+           start="Verify lean L1 startup index, on-demand L2 loading, and audit logging")
+
+    reg = SkillRegistry([
+        Skill("news-brief", "Write concise financial news flash briefs with citations and risk disclosures",
+              "# News Brief SOP\n1. Separate facts from inferences.\n2. Attach source links.\n" * 10,
+              scripts={"format_brief.py": "deterministic formatter"}),
+        Skill("sql-audit", "Review SQL migrations for locking and index regressions",
+              "# SQL Audit SOP\nCheck table locks and missing indexes.\n" * 10),
+    ])
+    l1 = reg.l1_index()
+    matches = reg.match_l2("draft a financial news flash with citations")
+    l2 = reg.load_full(matches[0])
+
+    check("L1 index stays compact vs full bodies", len(l1) < sum(len(s.body) for s in reg._skills.values()))
+    check("Task routes to relevant skill only", matches == ["news-brief"])
+    check("L2 load returns full SOP body", "Separate facts from inferences" in l2)
+    check("Audit log captures L2 skill load", len(reg.audit_log) == 1 and reg.audit_log[0]["skill"] == "news-brief")
+    finish()
+
+
+if __name__ == "__main__":
+    main()

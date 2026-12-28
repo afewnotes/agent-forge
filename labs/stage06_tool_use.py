@@ -1,43 +1,67 @@
-"""Stage 6 · 工具调用：schema 自动生成、结构化输出、确定性执行、结果回灌。
+"""Stage 06 · Tool Contracts (ACI), Output Truncation & Bounded Schema Repair Loop."""
+from __future__ import annotations
 
-概念卡：
-- 工具 = 契约（ACI）：描述写清楚，模型才选得对
-- 12-Factor #4：Tools 只是结构化输出，执行权永远在确定性代码手里
-- 工具按 只读/写入/高风险 分级（OpenAI 指南）
-"""
-from _bootstrap import header, check  # noqa: F401
-from findesk.context import ContextBuilder
-from findesk.llm import LLM
-from findesk.tools import REGISTRY
-from findesk.types import Message
+import json
+import re
+import sys
+from pathlib import Path
 
-header(1, "工具调用与结构化输出",
-       "OpenAI Agents SDK function_tool（自动 schema）；Anthropic ACI / Writing tools for agents",
-       "Hello-Agents 第 4 章；12-Factor Agents #4",
-       "部分可跳：你做过四类对外数据接口；重点看 schema 由代码生成、执行由代码掌控")
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-specs = REGISTRY.specs(["market_snapshot", "calendar_events", "fetch_raw_news"])
-print("\n① 自动生成的 JSON Schema（节选）：")
-for s in specs:
-    print(f"   {s['name']:20s} required={s['parameters']['required']}")
+from labs._bootstrap import check, finish, header
 
-system = ContextBuilder().system_message("analyst", want_tool="market_snapshot")
-msgs = [system.to_llm(), {"role": "user", "content": "查一下演示行情快照"}]
-resp = LLM.complete(msgs, specs, "analyst")
-tc = resp.tool_calls[0]
-print(f"\n② 模型输出 tool_call：{tc.name}({tc.arguments})")
-check("模型输出的是结构化调用而非自然语言指令", bool(resp.tool_calls))
+ALLOWED_RISK = {"low", "medium", "high"}
 
-r = REGISTRY.get(tc.name).run(**tc.arguments)
-print(f"③ 确定性代码执行结果：ok={r.ok} chars={r.chars} truncated={r.truncated}")
-print(f"   {r.as_content()[:160]}")
-msgs.append({"role": "assistant", "content": resp.content,
-             "tool_calls": [tc.to_dict()]})
-msgs.append({"role": "tool", "name": tc.name, "tool_call_id": tc.id,
-             "content": r.as_content()})
-final = LLM.complete(msgs, specs, "analyst")
-print(f"④ 结果回灌后的回答：{final.content[:140]}")
-check("结果以 tool 角色回灌进消息序列", msgs[-1]["role"] == "tool")
-check("工具执行返回结构化 ToolResult", r.ok and isinstance(r.chars, int))
-print("\n实操：给 REGISTRY 自己注册一个新工具，再故意传错参数，观察 ToolResult 的错误形态。")
-print("思考题：① schema 描述含糊会怎样影响工具选择？② 为什么要按风险分级？")
+
+def truncate_tool_output(raw: str, max_chars: int = 800, artifact_id: str = "art_01") -> str:
+    if len(raw) <= max_chars:
+        return raw
+    return raw[:max_chars] + f"... [truncated; full payload in {artifact_id}]"
+
+
+def validate_brief(payload: dict) -> list[str]:
+    errs = []
+    if not isinstance(payload.get("title"), str) or not payload["title"].strip():
+        errs.append("title must be non-empty string")
+    if payload.get("risk_level") not in ALLOWED_RISK:
+        errs.append(f"risk_level must be one of {sorted(ALLOWED_RISK)}")
+    return errs
+
+
+def repair_structured_json(responses: list[str], max_retries: int = 2) -> tuple[dict | None, int]:
+    for attempt, raw in enumerate(responses[: max_retries + 1]):
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.S)
+        try:
+            obj = json.loads(cleaned)
+        except json.JSONDecodeError:
+            continue
+        if not validate_brief(obj):
+            return obj, attempt
+    return None, max_retries
+
+
+def main() -> None:
+    header(6, "Tool Use (ACI) & Bounded Schema Repair",
+           official="Anthropic ACI Design & Structured Output Validation",
+           start="Verify tool output budgeting and bounded JSON schema repair")
+
+    huge = "x" * 2000
+    trimmed = truncate_tool_output(huge, max_chars=800)
+    check("Tool output capped with JIT artifact handle", len(trimmed) < 900 and "art_01" in trimmed)
+
+    mock_turns = [
+        '```json\n{"title": "Gold Flash", "risk_level": "extreme"}\n```',
+        '{"title": "Gold Flash", "risk_level": "medium"}',
+    ]
+    repaired, attempts = repair_structured_json(mock_turns, max_retries=2)
+    check("Schema repair recovers on retry within bound", repaired is not None and attempts == 1)
+
+    failed, _ = repair_structured_json(['{"title": ""}', "not-json", '{"title": "x", "risk_level": "bad"}'], max_retries=2)
+    check("Schema repair fails closed when retries exhausted", failed is None)
+    finish()
+
+
+if __name__ == "__main__":
+    main()

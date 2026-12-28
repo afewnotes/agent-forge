@@ -2,7 +2,7 @@
 
 > **Reference Runtime**: [FinDesk](https://github.com/afewnotes/findesk) · **Curriculum**: 27 Lessons · 24 Runnable Verification Labs · Single-File Interactive Workbench (`tutorial.html`)
 
-Agent Forge is a five-layer engineering curriculum designed to take backend and full-stack engineers from raw LLM API calls to production multi-agent orchestration, governance, and system design. Every lesson pairs formal architectural principles with a runnable verification lab against the FinDesk runtime.
+Agent Forge is a five-layer engineering curriculum designed to take backend and full-stack engineers from raw LLM API calls to production multi-agent orchestration, governance, and system design. Every lesson pairs formal architectural principles with a self-contained Python 3.11+ standard-library verification lab (no external packages or API keys required), alongside optional cross-references to the FinDesk production runtime.
 
 ## 1. Five-Layer Progression
 
@@ -17,7 +17,7 @@ Agent Forge is a five-layer engineering curriculum designed to take backend and 
 ## 2. Core Design Principles
 
 - **Code Owns Control Flow by Default**: Follow Anthropic's distinction between deterministic workflows and autonomous agents. Use outer deterministic DAGs with bounded micro-agents (3–8 turns) inside specific nodes rather than unconstrained end-to-end autonomy.
-- **Zero-Key Offline Reproducibility**: All 24 labs and core FinDesk flows run offline on Python 3.11+ standard library (`MockLLM`, SQLite, in-memory queue), while supporting drop-in switches to OpenAI, Anthropic, PostgreSQL, Qdrant, Redis Streams, and Langfuse.
+- **Zero-Key Offline Reproducibility**: All 24 labs run completely standalone and offline on Python 3.11+ standard library (`MockLLM`, SQLite, in-memory queue), while supporting drop-in switches to OpenAI, Anthropic, PostgreSQL, Qdrant, Redis Streams, and Langfuse.
 - **Strict Fact / Inference Separation**: Multi-agent handoffs use strongly typed `AgentPacket` contracts (`ResearchBundle`, `AnalysisBrief`, `FactCheckReport`, `ResearchReport`) that isolate grounded facts from analytical inferences.
 - **Non-Bypassable Safety Invariants**: Secrets are masked via `mask_secret()` and never written to traces or logs; high-risk write/publish tools are hard-bound to `ApprovalGate`; parallel DAG nodes isolate state via `contextvars.ContextVar`.
 

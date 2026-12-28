@@ -1,37 +1,52 @@
-"""Stage 10 · MCP 开发与调用：真跑 JSON-RPC over stdio，Server/Client 双端。"""
-from _bootstrap import header, check  # noqa: F401
-from findesk.mcp import MCPClient, mcp_tools
-from findesk.tools import REGISTRY
+"""Stage 10 · MCP Fundamentals: Tools / Resources / Prompts & JSON-RPC 2.0 Framing."""
+from __future__ import annotations
 
-header(7, "MCP 开发与调用（新协议，重点实操）",
-       "modelcontextprotocol.io：tools/resources/prompts、Host-Client-Server、stdio、stdout 纪律、最小权限",
-       "Hello-Agents 第 10 章（MCP/A2A/ANP）；MCP quickstart weather server；Extra05 Skills vs MCP",
-       "你有四类对外数据接口经验，可迁移「暴露什么、谁有权调」的判断；协议本身是新的")
+import json
+import sys
+from pathlib import Path
 
-client = MCPClient()
-info = client.connect()
-print(f"\n① initialize 握手：{info['serverInfo']}")
-print(f"   server instructions：{info['instructions'][:80]}")
-print(f"② tools/list 运行时发现：{info['tools']}")
-print(f"③ resources：{['findesk://data/market','findesk://policy/redline']}")
-print(f"④ prompts/list：{[p['name'] for p in client.list_prompts()]}")
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-names = mcp_tools(client, REGISTRY)
-print(f"⑤ 自动注册为本地工具：{names}")
-r = REGISTRY.get("market_snapshot").run(symbol="XAUUSD")
-print(f"⑥ tools/call（经 MCP 转发）：ok={r.ok} 前 120 字 = {r.as_content()[:120]}")
-res = client.read_resource("findesk://policy/redline")
-print(f"⑦ resources/read：{res[:80]}")
+from labs._bootstrap import check, finish, header
 
-bad = client.call_tool("unknown_tool", {})
-print(f"⑧ 白名单校验：ok={bad.ok} error={str(bad.error)[:100]}")
 
-check("握手拿到 serverInfo", info["serverInfo"].get("name") == "findesk-finance-server")
-check("工具是运行时发现而非硬编码", len(info["tools"]) == 4)
-check("工具已注册进本地 Registry", all(REGISTRY.get(n) for n in names))
-check("tools/call 真实返回数据", r.ok and "XAUUSD" in r.as_content())
-check("Server 侧白名单拦截未授权工具", not bad.ok)
-client.close()
+class MiniMCPServer:
+    def handle(self, raw_line: str) -> str:
+        req = json.loads(raw_line)
+        mid, method, params = req.get("id"), req.get("method"), req.get("params", {})
+        if method == "initialize":
+            res = {"protocolVersion": "2025-03-26", "capabilities": {"tools": {}, "resources": {}, "prompts": {}}}
+        elif method == "tools/list":
+            res = {"tools": [{"name": "market_snapshot", "inputSchema": {"type": "object", "properties": {"symbol": {"type": "string"}}}}]}
+        elif method == "tools/call":
+            sym = params.get("arguments", {}).get("symbol", "XAUUSD")
+            res = {"content": [{"type": "text", "text": f"{sym}: 2642.5"}], "isError": False}
+        elif method == "resources/read":
+            res = {"contents": [{"uri": params.get("uri"), "text": "Risk policy v2"}]}
+        else:
+            return json.dumps({"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": "Method not found"}})
+        return json.dumps({"jsonrpc": "2.0", "id": mid, "result": res})
 
-print("\n铁律：stdio server 只能把协议 JSON 写 stdout，日志一律 stderr —— 否则破坏 JSON-RPC 帧。")
-print("思考题：① MCP 与直接写 function_tool 的差别在哪？② resources 和 tools 谁决定入上下文？")
+
+def main() -> None:
+    header(10, "MCP Fundamentals & JSON-RPC 2.0",
+           official="Model Context Protocol (Tools / Resources / Prompts)",
+           start="Verify JSON-RPC 2.0 initialize handshake, tool discovery/call, and resource read")
+
+    srv = MiniMCPServer()
+    r_init = json.loads(srv.handle(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize"})))
+    r_list = json.loads(srv.handle(json.dumps({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})))
+    r_call = json.loads(srv.handle(json.dumps({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "market_snapshot", "arguments": {"symbol": "XAUUSD"}}})))
+    r_res = json.loads(srv.handle(json.dumps({"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": "kb://policy/risk"}})))
+
+    check("initialize negotiates protocolVersion & 3 primitives", set(r_init["result"]["capabilities"]) == {"tools", "resources", "prompts"})
+    check("tools/list returns JSON Schema contract", r_list["result"]["tools"][0]["name"] == "market_snapshot")
+    check("tools/call returns structured content block", "2642.5" in r_call["result"]["content"][0]["text"])
+    check("resources/read resolves URI context", r_res["result"]["contents"][0]["uri"] == "kb://policy/risk")
+    finish()
+
+
+if __name__ == "__main__":
+    main()

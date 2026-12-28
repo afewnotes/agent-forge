@@ -1,37 +1,55 @@
-"""Stage 8 · 手写 ReAct Loop：Thought -> Action -> Observation -> Answer。
+"""Stage 08 · Hand-Rolled ReAct Agent Loop with Loop Guard, Compact Errors & ApprovalGate."""
+from __future__ import annotations
 
-实操要求（照搬 ai-agents-from-scratch 的社区建议）：
-自己加一个工具、故意制造一次工具失败、记录每轮消息。
-"""
-from _bootstrap import header, check  # noqa: F401
-from findesk.loop import AgentLoop
-from findesk.tracing import Tracer
-from findesk.types import RunState
+import json
+import sys
+from pathlib import Path
 
-header(2, "手写 Agent Loop（课程分水岭）",
-       "Anthropic「LLM autonomously using tools in a loop」；OpenAI Agents SDK Running agents / max_turns",
-       "pguso/ai-agents-from-scratch；Hello-Agents 第 7 章自研框架；12-Factor #8",
-       "需精读：高层框架（如 LangGraph）把 tool dispatch / 状态回灌 / 终止条件都包掉了，手写一遍才能看透内核")
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-tracer = Tracer("stage2")
-loop = AgentLoop(tracer=tracer)
-state = RunState(scenario="stage2")
-r = loop.run(state, "查演示行情并生成快讯要点", role="analyst",
-             want_tool="market_snapshot,calendar_events",
-             tool_names=["market_snapshot", "calendar_events"],
-             fail_once=True)   # 故意注入一次失败，观察重试与错误压缩
+from labs._bootstrap import check, finish, header
 
-print("\n① 轨迹：")
-for e in tracer.events:
-    if e.stage in ("llm_call", "tool_result", "guardrail"):
-        print(f"   [{e.stage:12s}] {e.action:22s} {str(e.detail)[:110]}")
-print(f"\n② 结果：turns={r.turns} stopped_by={r.stopped_by} tools={r.tool_calls}")
-print(f"③ 注入的失败与恢复：errors={len(r.errors)} 条（已压缩成短句回灌，不塞整个堆栈）")
-print(f"④ 每轮消息（共 {len(state.messages)} 条）：")
-for m in state.messages:
-    print(f"   [{m.role:9s}] {m.content[:88].replace(chr(10),' ')}")
-check("发生了真实的多轮循环", r.turns >= 2)
-check("工具失败被注入并恢复", any("模拟" in x or "错误" in x for x in r.errors) or len(state.messages) >= 4)
-check("最终产出答案", bool(r.answer))
-check("有终止条件而非无限循环", r.stopped_by in ("final_answer", "loop_guard", "max_turns"))
-print("\n思考题：① Agent 和普通函数调用的区别是什么？② 为什么 max_turns 与死循环检测必须同时存在？")
+
+def run_react_loop(scripted_turns: list[dict], *, max_turns: int = 5, gate_approved: bool = False) -> tuple[str, list[str]]:
+    seen_calls: set[str] = set()
+    observations: list[str] = []
+    for _turn in range(max_turns):
+        if not scripted_turns:
+            return "final_answer", observations
+        step = scripted_turns.pop(0)
+        if step["type"] == "answer":
+            return "final_answer", observations
+        sig = f"{step['tool']}:{json.dumps(step['args'], sort_keys=True)}"
+        if sig in seen_calls:
+            return "loop_guard", observations
+        seen_calls.add(sig)
+        if step["tool"] == "publish_article" and not gate_approved:
+            return "gate_denied", observations
+        if step["tool"] == "flaky_api":
+            observations.append("Error: upstream timeout (retry with fallback)")
+        else:
+            observations.append(f"ok:{step['tool']}")
+    return "max_turns", observations
+
+
+def main() -> None:
+    header(8, "Hand-Rolled ReAct Agent Loop",
+           official="Yao et al. (ReAct) & 12-Factor Agents #9",
+           start="Verify normal completion, duplicate loop_guard, compact error feedback, and fail-closed ApprovalGate")
+
+    stop1, obs1 = run_react_loop([{"type": "tool", "tool": "flaky_api", "args": {"id": 1}}, {"type": "answer"}])
+    stop2, _ = run_react_loop([{"type": "tool", "tool": "search", "args": {"q": "gold"}}] * 3)
+    stop3, _ = run_react_loop([{"type": "tool", "tool": "publish_article", "args": {"id": 1}}], gate_approved=False)
+    stop4, _ = run_react_loop([{"type": "tool", "tool": "publish_article", "args": {"id": 1}}], gate_approved=True)
+
+    check("Compact error observation allows recovery to final_answer", stop1 == "final_answer" and "timeout" in obs1[0])
+    check("Duplicate (tool, sorted_args) triggers loop_guard", stop2 == "loop_guard")
+    check("High-risk tool fails closed without ApprovalGate", stop3 == "gate_denied")
+    check("High-risk tool executes once gate approved", stop4 == "final_answer")
+    finish()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,23 +1,55 @@
-"""Stage 12 · Anthropic 五种 Workflow：同一任务对比控制流归属、成本、可预测性。"""
-from _bootstrap import header, check  # noqa: F401
-from findesk.workflows import Workflows
+"""Stage 12 · Five Composable Workflow Patterns & Workflow vs. Agent Benchmark."""
+from __future__ import annotations
 
-header(3, "Workflow 编排五模式",
-       "Anthropic《Building effective agents》六模式；OpenAI Agents SDK examples/agent_patterns",
-       "all-agentic-architectures「同一任务对比五种架构」；Hello-Agents 第 4/6 章",
-       "你已用过 LangGraph StateGraph；重点不在 API，而在「控制流归谁」")
+import sys
+from pathlib import Path
 
-task = "生成一条贵金属快讯草稿并做合规复核"
-rows = Workflows().compare(task)
-print(f"\n任务：{task}\n")
-print(f"{'模式':<34}{'LLM 调用':<10}{'控制流':<24}备注")
-print("-" * 100)
-for r in rows:
-    print(f"{r.pattern:<34}{r.llm_calls:<10}{r.control_flow:<24}{r.note[:34]}")
-print("\n判据：控制流写在代码里 = Workflow；交给模型决定 = Agent。")
-print("本场景（步骤可预知、需合规确定性）应选 prompt_chaining + 局部 evaluator 修订环，")
-print("而不是全流程自主 Agent —— 这正是 Anthropic「简单优先」的结论。")
-check("五种模式全部可执行", len(rows) == 5)
-check("成本差异可观测", len({r.llm_calls for r in rows}) >= 3)
-check("每种模式标注了控制流归属", all(r.control_flow for r in rows))
-print("\n思考题：① 什么信号出现时，才值得把 Workflow 升级成自主 Agent？② 分类路由的单点故障怎么测？")
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from labs._bootstrap import check, finish, header
+
+
+def run_deterministic_workflow(query: str) -> dict:
+    # Code owns control flow: exact 3 predefined stages
+    s1 = f"fetched:{query}"
+    s2 = f"analyzed:{s1}"
+    s3 = f"formatted:{s2}"
+    return {"mode": "workflow", "llm_calls": 3, "steps_known_before_run": True, "output": s3}
+
+
+def run_dynamic_agent(query: str, needs_extra_lookup: bool = True) -> dict:
+    # Model owns control flow: turns vary dynamically
+    turns = 1
+    if needs_extra_lookup:
+        turns += 1
+    return {"mode": "agent", "llm_calls": turns, "steps_known_before_run": False, "output": f"agent:{query}"}
+
+
+def evaluator_optimizer(draft: str, max_iters: int = 3) -> tuple[str, int]:
+    cur = draft
+    for i in range(1, max_iters + 1):
+        if "Risk Disclosure" in cur:
+            return cur, i
+        cur += " | Risk Disclosure: synthetic demo."
+    return cur, max_iters
+
+
+def main() -> None:
+    header(12, "Workflow Patterns & Agent Control-Flow Criteria",
+           official="Anthropic Building Effective Agents",
+           start="Compare deterministic workflow vs dynamic agent and verify bounded evaluator-optimizer")
+
+    wf = run_deterministic_workflow("spot gold")
+    ag = run_dynamic_agent("spot gold", needs_extra_lookup=True)
+    polished, iters = evaluator_optimizer("Gold rose 1.2%.")
+
+    check("Workflow step count is known before execution", wf["steps_known_before_run"] and wf["llm_calls"] == 3)
+    check("Agent decides turn count dynamically at runtime", not ag["steps_known_before_run"] and ag["llm_calls"] == 2)
+    check("Evaluator-Optimizer converges within bound", "Risk Disclosure" in polished and iters <= 2)
+    finish()
+
+
+if __name__ == "__main__":
+    main()

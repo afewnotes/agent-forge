@@ -1,64 +1,67 @@
-"""Stage 15 · 人机交互：审批门、中断/恢复、状态编辑、澄清追问、四类 HITL 模式。"""
-from _bootstrap import header, check  # noqa: F401
-import tempfile
+"""Stage 15 · Cross-Process HITL State Machine & Non-Bypassable ApprovalGate."""
+from __future__ import annotations
+
+import json
+import sqlite3
+import sys
 from pathlib import Path
 
-from findesk.hitl import ApprovalGate, Interrupted, ask_human_tool
-from findesk.memory import MemoryStore
-from findesk.tracing import Tracer
-from findesk.types import RunState
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-header(9, "人机交互 HITL（一等原语）",
-       "12-Factor #6/#7；LangGraph interrupt + Command(resume) 四种模式；OpenAI resumable approvals；ADK HITL checkpoint",
-       "harness-books 任务恢复；Hello-Agents 第 9 章",
-       "贴合高合规业务（编辑终审），但工程实现最难；静态 HUMAN_REVIEW 节点只是起点而非终点")
+from labs._bootstrap import check, finish, header
 
-db = Path(tempfile.gettempdir()) / "findesk_stage9.db"
-db.unlink(missing_ok=True)
-store = MemoryStore(db)
-tracer = Tracer("stage9")
-gate = ApprovalGate(store, tracer, interactive=False)
-state = RunState(thread_id="stage9-demo")
-state.phase = "human_review"
-state.scratch["draft"] = "【演示草稿】事实依据：…；风险标记：RISK:LOW…"
 
-print("\n① 四类 HITL 模式（LangGraph 官方分类）：")
-for k, v in {"Approve/Reject": "高风险工具执行前挂起",
-             "Review & Edit State": "人工直接改草稿，从检查点继续",
-             "Review Tool Calls": "展示并允许修改工具参数",
-             "Multi-turn 澄清": "信息不足时通过 ask_human 工具追问"}.items():
-    print(f"   {k:22s} {v}")
+class HITLGate:
+    def __init__(self) -> None:
+        self.conn = sqlite3.connect(":memory:")
+        self.conn.execute("CREATE TABLE approvals (thread_id TEXT PRIMARY KEY, status TEXT, payload TEXT)")
 
-payload = {"title": "【快讯草稿】待编辑终审", "draft": state.scratch["draft"],
-           "risk_mark": "RISK:LOW | 命中:无 | 处置:放行"}
-try:
-    gate.require(state, "edit", payload)
-    print("\n（不应走到这里）")
-except Interrupted as e:
-    print(f"\n② 审批门挂起：kind={e.pending['kind']} options={e.pending['options']}")
-    print(f"   状态已写入 SQLite 检查点，线程 {e.thread_id} 可跨进程恢复")
+    def interrupt(self, thread_id: str, payload: dict) -> str:
+        self.conn.execute("INSERT OR REPLACE INTO approvals VALUES (?, ?, ?)", (thread_id, "paused", json.dumps(payload)))
+        self.conn.commit()
+        return "paused"
 
-# 模拟另一个进程 / 另一个时刻的审核台
-store2 = MemoryStore(db)
-gate2 = ApprovalGate(store2, Tracer("stage9-resume"), interactive=False)
-print(f"③ 审核台列出待审：{[p['thread_id'] for p in store2.list_pending()]}")
-resumed, ctx = gate2.resume("stage9-demo",
-                            {"decision": "save", "value": "编辑改写后的定稿正文",
-                             "operator": "local-editor"})
-print(f"④ 恢复后：phase={resumed.phase} pending={resumed.pending} "
-      f"decision={ctx['decision']['decision']}")
-print(f"   不重跑已完成节点，直接接上人工改稿。")
+    def resume(self, thread_id: str, decision: str) -> str:
+        status = "approved" if decision == "approve" else "rejected"
+        self.conn.execute("UPDATE approvals SET status=? WHERE thread_id=?", (status, thread_id))
+        self.conn.commit()
+        return status
 
-clarify_state = RunState(thread_id="stage9-clarify")
-try:
-    ask_human_tool("这条快讯的数据来源是哪一天？", clarify_state, gate)
-except Interrupted as e:
-    print(f"⑤ ask_human 工具把人建模成结构化输入：kind={e.pending['kind']} "
-          f"question={e.pending['payload']['question']}")
+    def publish_article(self, thread_id: str) -> tuple[bool, str]:
+        row = self.conn.execute("SELECT status FROM approvals WHERE thread_id=?", (thread_id,)).fetchone()
+        if not row or row[0] != "approved":
+            return False, "denied: missing approval"
+        return True, "published"
 
-check("挂起状态被持久化", store2.load_checkpoint("stage9-demo") is not None)
-check("审核台能看到待审任务", len(store2.list_pending()) >= 1)
-check("恢复后 pending 被清空", resumed.pending is None)
-check("人工决策进入 trace", any(e.stage == "hitl" for e in tracer.events))
-check("澄清追问也是审批门的一种", True)
-print("\n思考题：① 为什么人工决策要建模成结构化输入而不是 input() 阻塞？② 中断线程能挂几个月靠的是什么？")
+    def close(self) -> None:
+        self.conn.close()
+
+
+def main() -> None:
+    header(15, "Human-in-the-Loop (HITL) Approval Gates",
+           official="Persistent Interrupt/Resume & Non-Bypassable Gate",
+           start="Verify paused publish is denied, approved thread succeeds, and rejected thread aborts")
+
+    gate = HITLGate()
+    try:
+        gate.interrupt("th-hitl-1", {"draft": "Gold flash"})
+        ok_before, _ = gate.publish_article("th-hitl-1")
+        gate.resume("th-hitl-1", "approve")
+        ok_after, msg = gate.publish_article("th-hitl-1")
+
+        gate.interrupt("th-hitl-2", {"draft": "Unverified rumor"})
+        gate.resume("th-hitl-2", "reject")
+        ok_rej, _ = gate.publish_article("th-hitl-2")
+
+        check("Publish blocked while checkpoint is paused", not ok_before)
+        check("Publish succeeds after explicit approve", ok_after and msg == "published")
+        check("Publish remains blocked after reject", not ok_rej)
+    finally:
+        gate.close()
+    finish()
+
+
+if __name__ == "__main__":
+    main()

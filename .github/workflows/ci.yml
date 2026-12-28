@@ -23,5 +23,11 @@ jobs:
           node-version: "22"
       - name: Syntax compile check
         run: python3 -m compileall -q labs scripts tests
+      - name: Run all 24 standalone stdlib labs
+        run: |
+          for f in labs/stage*.py labs/topic_*.py labs/v3_*.py; do
+            python3 -W error::ResourceWarning "$f"
+          done
+          python3 -W error::ResourceWarning labs/build_step_by_step.py --all
       - name: Verify tutorial.html embedded docs & flashcards
         run: python3 -W error::ResourceWarning -m unittest tests/test_tutorial_html.py -v

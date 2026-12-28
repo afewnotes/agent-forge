@@ -1,12 +1,11 @@
-"""校验 tutorial.html 内嵌全量 Markdown 与 48 张结构化闪卡完整性。"""
+"""Verify bilingual embedded Markdown docs and 48 structured flashcards in tutorial.html."""
 from __future__ import annotations
 
-import json
 import pathlib
 import re
 import unittest
 
-from scripts.build_tutorial import HTML_PATH, LESSONS_DIR, collect_docs, verify_tutorial
+from scripts.build_tutorial import HTML_PATH, collect_docs, collect_docs_en, verify_tutorial
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -16,12 +15,13 @@ class TestTutorialHTML(unittest.TestCase):
         res = verify_tutorial(check_disk_sync=True)
         self.assertEqual(res["lesson_count"], 27)
         self.assertEqual(res["embedded_count"], len(collect_docs()))
+        self.assertEqual(res["embedded_en_count"], len(collect_docs_en()))
         self.assertGreaterEqual(res["embedded_count"], 35)
+        self.assertGreaterEqual(res["embedded_en_count"], 35)
         self.assertTrue(res["node_checked"])
 
     def test_flashcards_48_structured_and_categories_match(self):
         html = HTML_PATH.read_text(encoding="utf-8")
-        # 提取 data-cat 按钮集合与 FLASHCARDS 中的 cat/kind/fields
         btn_cats = set(re.findall(r'data-cat="([^"]+)"', html)) - {"all"}
         m = re.search(r"const FLASHCARDS=\[(.*?)\];\s*\n\s*let fcMaster", html, re.S)
         self.assertIsNotNone(m)
@@ -45,8 +45,20 @@ class TestTutorialHTML(unittest.TestCase):
         self.assertEqual(set(cats), btn_cats)
         self.assertEqual(set(kinds), {"概念", "问题", "场景"})
         embedded = collect_docs()
+        embedded_en = collect_docs_en()
         for lpath in lessons:
-            self.assertIn(lpath, embedded, msg=f"闪卡引用讲义不存在: {lpath}")
+            self.assertIn(lpath, embedded, msg=f"Missing ZH lesson for flashcard: {lpath}")
+            self.assertIn(lpath, embedded_en, msg=f"Missing EN lesson for flashcard: {lpath}")
+
+        # Verify all 48 English flashcards are present and complete
+        import json
+        m_en = re.search(r"^const FLASHCARDS_EN\s*=\s*(\[.*\]);$", html, re.M)
+        self.assertIsNotNone(m_en, "Missing FLASHCARDS_EN array in tutorial.html")
+        en_cards = json.loads(m_en.group(1))
+        self.assertEqual(len(en_cards), len(cats))
+        for card in en_cards:
+            for field in ("q", "concept", "problem", "scene", "tip"):
+                self.assertTrue(card.get(field), msg=f"Empty {field} in EN flashcard")
 
 
 if __name__ == "__main__":

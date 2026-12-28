@@ -1,8 +1,6 @@
-# 企业级 Agent 能力全景（Agent Forge v3.0 · 10 域 82 项）
+# 企业级 Agent 能力全景（10 域 82 项）
 
-> 版本：v3.0 ｜ 2026-11-24
-> 目的：回答「一个完整的企业级 Agent 系统到底需要哪些能力，教程覆盖到哪一步，哪些属于生产级外部基础设施路线」。
-> 原则：**不把教学占位说成已实现，不把自研 demo 说成生产组件**。每项都有状态、依据、代码落点与可验证证据。
+> 按 10 个核心能力域梳理企业级 AI Agent 平台的架构能力、工程落点与验证状态。
 
 ---
 
@@ -13,9 +11,9 @@
 | ✅ **已实现可验证** | 有真实代码 + lab / 单测 / CLI 可复现证据，不是伪代码 |
 | 🟡 **教学级实现** | 机制真实但规模/精度是演示级（如 Mock 模型、标准库进程沙箱、单机 HTTP） |
 | 📖 **概念 + 对照实验** | 讲清原理、给出选型与代码模板对照，不重复造第三方生产基础设施 |
-| ⛔ **明确不做** | 属于大规模多租户云原生基础设施（K8s/OPA/真实 GPU 训练），列入 §10 迁移路线 |
+| ⛔ **外部基础设施** | 属于大规模多租户云原生与平台基础设施（K8s / OPA / 分布式队列等） |
 
-统计口径（v3.0）：**10 个能力域 / 82 个能力点**（原 8 域 62 项 + v3.0 新增 I 网关/流式/沙箱 10 项 + J 协议互联/多模态/主流框架 10 项）；其中 **✅ 59、🟡 16、📖 4、⛔ 3**。
+共 **10 个能力域 / 82 个能力点**：**✅ 59、🟡 16、📖 4、⛔ 3**。
 
 ---
 
@@ -31,8 +29,8 @@
 | F 人机交互 | 7 | Checkpoint + HITL + AG-UI | `hitl.py`, `web.py`, `ui/`, `streaming.py` |
 | G 治理与安全 | 8 | OWASP LLM 2025 + OWASP Agentic 2026 + Promptfoo | `guardrails.py`, `security.py`, `redteam.py`, `prompting.py` |
 | H 工程与运营 | 16 | OTel GenAI / Ragas / Judge / Canary / FinOps | `costing.py`, `caching.py`, `observability.py`, `evals.py`, `finetune.py` |
-| **I 网关、流式与执行沙箱（v3.0）** | **10** | **AI Gateway / AG-UI SSE / E2B Sandbox / Structured Outputs** | **`gateway.py`, `streaming.py`, `sandbox.py`, `structured.py`** |
-| **J 生态扩展：多模态、Voice 与主流框架（v3.0）** | **10** | **Multimodal RAG / Realtime Voice / 9 大主流框架对照** | **`multimodal.py`, `frameworks/compare.py`** |
+| **I 网关、流式与执行沙箱** | **10** | **AI Gateway / AG-UI SSE / E2B Sandbox / Structured Outputs** | **`gateway.py`, `streaming.py`, `sandbox.py`, `structured.py`** |
+| **J 生态扩展：多模态、Voice 与主流框架** | **10** | **Multimodal RAG / Realtime Voice / 9 大主流框架对照** | **`multimodal.py`, `frameworks/compare.py`** |
 
 ---
 
@@ -106,7 +104,7 @@
 | E1 | function calling / schema 自动生成 / 执行权在代码 | OpenAI Agents SDK；12-Factor #4 | `tools.py`, `loop.py` | ✅ | Stage 06 |
 | E2 | ACI：工具描述像给人写 API doc | Anthropic《Writing tools for agents》 | `tools.py` spec | 🟡 | 描述完整，未做工具有效性 A/B 评测 |
 | E3 | 工具风险分级 + 最小权限白名单 | OpenAI 指南；OWASP LLM06 | `guardrails.check_tool_permission`, `SecurityPolicy` | ✅ | 高风险需审批、角色越权拒绝 |
-| E4 | 并行工具调用 | Anthropic parallel tool calls | `llm.py #WANT_TOOL=a,b` | ✅ | analyst 一次并行调行情+日历 |
+| E4 | 并行工具调用 | Anthropic parallel tool calls | `llm.py #WANT_TOOL=a,b` | ✅ | analyst 一次并行调用多个只读工具 |
 | E5 | **MCP 三类原语**（tools / resources / prompts） | modelcontextprotocol.io | `mcp/server.py`, `client.py` | ✅ | `initialize/tools/list/tools/call/resources/list/read/prompts/list` |
 | E6 | stdio JSON-RPC 真子进程 + stdout 纪律 | MCP 官方 quickstart | `mcp/*` | ✅ | Server 可独立启动，日志走 stderr |
 | E7 | MCP 进阶（notifications / capabilities / Server 侧白名单） | Anthropic MCP Advanced Topics | `client.notify`, `server.handle` | ✅ | Stage 11 |
@@ -156,13 +154,13 @@
 | H9 | 提示词/检索回归门禁 + 漂移检测 | Anthropic Building evaluations | `prompting.py`, `rag.evaluate_retrieval` | ✅ | 变更且下降即阻断 |
 | H10 | Ragas / LLM-as-Judge / 人工校准 / Canary 灰度 | Ragas / G-Eval / DeepEval | `evals.py`, `prompting.py` | ✅ | Ragas 四维 + 正反序防 Position Bias + 人工一致率 + Canary 门禁 |
 | H11 | 测试体系（单元 / 端到端 / 故障注入 / 资源泄漏告警即错误） | 12-Factor；工程规范 | `tests/`, labs 注入失败 | ✅ | 21 tests + 17 labs 全绿 |
-| H12 | **可视化界面（成熟开源框架优先）** | 用户要求 | `ui/streamlit_app.py`（主）、`web.py`（零依赖备用） | ✅ | Streamlit 8 页 + 内置 SVG 控制台 |
+| H12 | **可视化界面** | 成熟开源框架优先 | `ui/streamlit_app.py`（主）、`web.py`（零依赖备用） | ✅ | Streamlit 8 页 + 内置 SVG 控制台 |
 | H13 | 配置化 / 模型可插拔 / primary-fallback | 12-Factor #2；生产网关实践 | `config.py`, `llm.RoutedLLM` | ✅ | 无 Key 自动退回 Mock |
-| H14 | CI/CD、灰度、回滚、多租户与配额 | 生产工程 | — | ⛔ | 见 §10 |
-| H15 | 分布式队列 / K8s / 水平扩展 / 高可用 | 生产工程 | — | ⛔ | 见 §10 |
+| H14 | CI/CD、灰度、回滚、多租户与配额 | 生产工程 | — | ⛔ | 云原生平台工程建设 |
+| H15 | 分布式队列 / K8s / 水平扩展 / 高可用 | 生产工程 | — | ⛔ | 云原生平台工程建设 |
 | H16 | 故障演练 / 混沌测试 / SLA 告警联动 | 生产工程 | `DAGExecutor` 故障注入 | 🟡 | 可注入节点失败与预算耗尽，未接告警系统 |
 
-## I. 网关、流式与结构化契约（v3.0 新增 10 项）
+## I. 网关、流式与结构化契约
 
 | # | 能力 | 依据 | 落点 | 状态 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -177,7 +175,7 @@
 | I9 | AST 静态代码白名单校验 | 代码执行安全 | `sandbox.ASTSafetyChecker` | ✅ | 拦截危险模块、`eval/open` 与 `__subclasses__` |
 | I10 | `python -I` 隔离进程与超时熔断 | E2B / Firecracker 思路 | `sandbox.CodeSandbox` | 🟡 | 教学级进程沙箱；高危多租户生产换 MicroVM |
 
-## J. 生态扩展：Agentic RAG、红队、多模态与主流框架（v3.0 新增 10 项）
+## J. 生态扩展：Agentic RAG、红队、多模态与主流框架
 
 | # | 能力 | 依据 | 落点 | 状态 | 证据 / 缺口 |
 |---|---|---|---|---|---|
@@ -194,27 +192,23 @@
 
 ---
 
-## 9. 按官方教程顺序的落点（用户指定：Anthropic / Claude Academy 主线）
+## 2. 按阶段路径的能力映射
 
 | 官方分组 / 课程 | Stage | 本表主要能力 | 实验脚本 |
 |---|---|---|---|
 | Start here · Claude Platform 101 | 01 | A1/A3、token 成本口径 | `stage01_concepts.py` |
-| Learn Claude Code · Introduction to agent skills（6 课） | 02 | Skills 三级渐进披露 | `stage02_skills.py` |
-| Learn Claude Code · **Introduction to subagents**（4 课） | 03a/03b | **B1–B16**、C4 | `stage03a_subagents.py`, `stage03b_planning_orchestration.py` |
+| Learn Claude Code · Introduction to agent skills | 02 | Skills 三级渐进披露 | `stage02_skills.py` |
+| Learn Claude Code · **Introduction to subagents** | 03a/03b | **B1–B16**、C4 | `stage03a_subagents.py`, `stage03b_planning_orchestration.py` |
 | Learn Claude Code · Choosing the right effort level | 04 | H5–H7 | `stage04_cost_control.py` |
-| Learn the Claude API · Prompt engineering（16 课） | 05 | G7、A6、H9 | `stage05_prompt_quality.py` |
+| Learn the Claude API · Prompt engineering | 05 | G7、A6、H9 | `stage05_prompt_quality.py` |
 | Learn the Claude API · Tool use | 06 | E1–E4 | `stage06_tool_use.py` |
 | Learn the Claude API · **RAG** | 07 | C5–C13 | `stage07_rag_knowledge.py` |
 | Learn the Claude API · Agents / Agent SDK overview | 08 | A2/A3、E1 | `stage08_agent_loop.py` |
 | Learn the Claude API · Agents (memory) | 09 | D1–D4 | `stage09_memory.py` |
-| Build agents with MCP and tool use · Intro to MCP（10 课） | 10 | E5–E6 | `stage10_mcp_basics.py` |
-| MCP: Advanced Topics（11 课） | 11 | E7、G1–G6 | `stage11_security_mcp_advanced.py` |
+| Build agents with MCP and tool use · Intro to MCP | 10 | E5–E6 | `stage10_mcp_basics.py` |
+| MCP: Advanced Topics | 11 | E7、G1–G6 | `stage11_security_mcp_advanced.py` |
 | Building effective agents | 12 | A1/A4、workflow 五模式 | `stage12_workflow_patterns.py` |
 | Effective context engineering | 13 | C1–C4 | `stage13_context_engineering.py` |
 | Building evaluations + HF Bonus Unit 2 | 14 | H1–H4、H8–H12 | `stage14_evals_observability.py` |
 | Building effective agents(checkpoint) + OpenAI human intervention | 15 | F1–F6 | `stage15_hitl.py` |
 | Production patterns / Claude Managed Agents | 16 | 全链路整合、G8、H11 | `stage16_enterprise.py` |
-
-> 其它官方课程只做**并排对照表**，不再决定顺序：HF Agents Course（Unit0–4 + Bonus2）、
-> OpenAI《A practical guide to building agents》章节序、Google ADK / Kaggle 5-Day、
-> Microsoft AI Agents for Beginners。详见 `00-教程总纲.md` §3.3。

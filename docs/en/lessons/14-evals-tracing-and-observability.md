@@ -30,3 +30,21 @@ python3 -m agent_forge --eval
 python3 -m agent_forge --cost
 python3 -m agent_forge --export-otel
 ```
+
+---
+
+## Engineering Deep Dive: Golden Datasets & Four-Tier Evaluation Governance
+
+A **Golden Dataset** is an expert-verified, immutably versioned ground-truth benchmark used to gate prompt updates, model swaps, and fine-tuned releases. For agents, each golden record captures more than final text: `Input`, pinned `Context` (and `reference_date` for time-sensitive facts), `Expected Tool Calls` (names/argument constraints/end-state assertions), scoring `Rubric`, `Severity`, and `Provenance`.
+
+| Tier | Purpose | Target & Composition | Trigger |
+|---|---|---|---|
+| **L1 Smoke / Unit** | Catch deterministic regressions (schema, PII redaction, tool args) | 10–30 fast checks; **100%** pass | Local dev / every commit |
+| **L2 Regression Golden Set** | Guard core workflows and past production failures against backsliding | Start with **20–50** real failures (or **30–100** cases); maintain **~100%** pass floor | Every prompt, tool, or model PR |
+| **L3 Capability Evals** | Push hard frontier tasks (multi-hop planning, error recovery); **graduate** mastered tasks into L2 | Starts low and climbs during iteration | Feature R&D & model comparisons |
+| **L4 Blind Holdout Set** | Prevent Goodhart's Law (overfitting prompts/weights to the dev eval set) | Strictly isolated from day-to-day tuning | Fine-tuning sign-off & major releases |
+
+**Production governance rules**:
+- **Balanced mix & bidirectionality**: Aim for ~**60%** core high-frequency paths, **25%** ambiguous/edge cases, and **15%** safety/refusal/adversarial prompts. Test **both** when a behavior *should* trigger and when it *should not* (one-sided evals produce one-sided optimization).
+- **Synthetic ≠ Golden**: LLM-generated cases are candidate drafts only; never admit them to the golden set without domain-expert verification of inputs, answers, and supporting evidence.
+- **Dataset-as-Code**: Version golden sets immutably (e.g., `golden-v1.3.0`), review answer edits via PRs, track inter-annotator agreement (IAA), and log `dataset_version` on every eval run so every score delta is reproducible.

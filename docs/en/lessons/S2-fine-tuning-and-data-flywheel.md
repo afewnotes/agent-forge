@@ -40,3 +40,11 @@ Always climb in order of increasing operational cost:
 ### 2. Full FT vs. LoRA vs. QLoRA & Multi-LoRA Serving
 
 For a 7B model (BF16 + AdamW): **Full FT** takes ~`16–18 bytes/param` (~112 GB+); **LoRA** (~1% trainable params) drops to ~24–32 GB; **QLoRA** (4-bit NF4 frozen base) fits on a single 24 GB GPU. In multi-tenant SaaS, deploy **vLLM / SGLang Multi-LoRA**—one shared base model dynamically swapping tens-of-MB tenant adapters to avoid catastrophic forgetting and save 10×+ GPU spend.
+
+### 3. Fine-Tuning Acceptance Gates: Decontamination, Blind Holdout & Dataset Versioning
+
+Before shipping any fine-tuned checkpoint or LoRA adapter, enforce four release gates on top of your data flywheel:
+1. **Baseline first**: Measure the base model + best prompt/RAG on a frozen golden set before training so fine-tuning gains are proven, not assumed.
+2. **Strict split isolation & decontamination**: Physically separate training, regression golden, and blind holdout sets; run automated deduplication and overlap/similarity checks before training so models cannot memorize eval items.
+3. **Dual-track non-regression**: Require both target-task improvement (**Capability Evals**) and zero backsliding on core workflows, safety refusals, and instruction following (**Regression Golden Set** ~100% floor) to catch catastrophic forgetting early.
+4. **Mutually exclusive flywheel routing**: When production traces surface a bad case and experts verify it, route it to **either** the training corpus (SFT/DPO) **or** the golden regression set—never both—and pin `dataset_version` in every training and eval run for reproducible rollbacks.
